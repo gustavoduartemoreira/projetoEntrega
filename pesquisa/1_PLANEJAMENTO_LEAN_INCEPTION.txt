@@ -75,18 +75,18 @@ text
 │ EQUIPE: 3 desenvolvedores                                               │
 ├─────────────────────────────────────────────────────────────────────────┤
 │ DORES:                                                                  │
-│ 😫 Clientes pedem módulo de encomendas, mas não querem pagar caro       │
-│ 😫 Desenvolver OCR próprio é complexo e demorado                        │
-│ 😫 Integrar com WhatsApp Business API é burocrático                     │
-│ 😫 Manter infraestrutura de processamento de imagens é custoso          │
-│ 😫 Prazo curto para entregar novas funcionalidades                      │
+│ Clientes pedem módulo de encomendas, mas não querem pagar caro       	  │
+│ Desenvolver OCR próprio é complexo e demorado                        	  │
+│ Integrar com WhatsApp Business API é burocrático                     	  │
+│ Manter infraestrutura de processamento de imagens é custoso          	  │
+│ Prazo curto para entregar novas funcionalidades                      	  │
 ├─────────────────────────────────────────────────────────────────────────┤
 │ NECESSIDADES:                                                           │
-│ ✅ API simples de integrar (documentação clara, SDK)                    │
-│ ✅ Custo previsível (por requisição ou mensal)                          │
-│ ✅ Alta disponibilidade (SLA 99,9%)                                     │
-│ ✅ Webhooks para notificar eventos                                      │
-│ ✅ Sandbox para testes gratuitos                                        │
+│ API simples de integrar (documentação clara, SDK)                    	  │
+│ Custo previsível (por requisição ou mensal)                          	  │
+│ Alta disponibilidade (SLA 99,9%)                                     	  │
+│ Webhooks para notificar eventos                                      	  │
+│ Sandbox para testes gratuitos                                        	  │
 ├─────────────────────────────────────────────────────────────────────────┤
 │ CRITÉRIOS DE DECISÃO:                                                   │
 │ • Preço por encomenda processada: < R$ 0,50                             │
@@ -98,7 +98,7 @@ text
 Persona 2 – Porteiro (Usuário Indireto)
 text
 ┌─────────────────────────────────────────────────────────────────────────┐
-│             PERSONA: PORTEIRO (USUÁRIO DO APP INTEGRADO)              │
+│             PERSONA: PORTEIRO (USUÁRIO DO APP INTEGRADO)          	  │
 ├─────────────────────────────────────────────────────────────────────────┤
 │ NOME: Carlos Silva                                                      │
 │ IDADE: 45 anos                                                          │
@@ -114,18 +114,18 @@ text
 │ • Trabalha em turnos de 12h                                             │
 ├─────────────────────────────────────────────────────────────────────────┤
 │ DORES:                                                                  │
-│ 😫 Digitar manualmente cada etiqueta                                    │
-│ 😫 Erros de digitação geram reclamações                                 │
-│ 😫 Moradores ligam perguntando se encomenda chegou                      │
-│ 😫 Trocar de app para cada função                                       │
-│ 😫 Sistema lento ou que trava                                           │
+│  Digitar manualmente cada etiqueta                                      │
+│  Erros de digitação geram reclamações                                   │
+│  Moradores ligam perguntando se encomenda chegou                        │
+│  Trocar de app para cada função                                         │
+│  Sistema lento ou que trava                                             │
 ├─────────────────────────────────────────────────────────────────────────┤
 │ NECESSIDADES:                                                           │
-│ ✅ Tirar foto e pronto (máximo 2 toques)                                │
-│ ✅ Confirmação rápida dos dados lidos                                   │
-│ ✅ Notificação automática para o morador                                │
-│ ✅ Funcionar rápido mesmo com internet ruim                             │
-│ ✅ Ser integrado ao app que já usa                                      │
+│  Tirar foto e pronto (máximo 2 toques)                                  │
+│  Confirmação rápida dos dados lidos                                     │
+│  Notificação automática para o morador                                  │
+│  Funcionar rápido mesmo com internet ruim                               │
+│  Ser integrado ao app que já usa                                        │
 ├─────────────────────────────────────────────────────────────────────────┤
 │ FRASES TÍPICAS:                                                         │
 │ "Se tiver que digitar, não serve"                                       │
@@ -135,7 +135,7 @@ text
 Persona 3 – Morador (Usuário Final)
 text
 ┌─────────────────────────────────────────────────────────────────────────┐
-│             PERSONA: MORADOR (RECEBE NOTIFICAÇÕES)                    │
+│             PERSONA: MORADOR (RECEBE NOTIFICAÇÕES)              	      │
 ├─────────────────────────────────────────────────────────────────────────┤
 │ NOME: Ana Oliveira                                                      │
 │ IDADE: 32 anos                                                          │
@@ -144,18 +144,18 @@ text
 │ APPS QUE USA: WhatsApp, app do condomínio (se existir)                  │
 ├─────────────────────────────────────────────────────────────────────────┤
 │ DORES:                                                                  │
-│ 😫 Não saber se encomenda chegou                                        │
-│ 😫 Não quer instalar mais um app                                        │
-│ 😫 Ter que ligar na portaria para perguntar                             │
-│ 😫 Encomenda extraviada                                                  │
-│ 😫 Não saber onde a encomenda foi guardada                              │
+│ Não saber se encomenda chegou                                        	  │
+│ Não quer instalar mais um app                                        	  │
+│ Ter que ligar na portaria para perguntar                             	  │
+│ Encomenda extraviada                                                 	  │
+│ Não saber onde a encomenda foi guardada                              	  │
 ├─────────────────────────────────────────────────────────────────────────┤
 │ NECESSIDADES:                                                           │
-│ ✅ Receber notificação no WhatsApp mesmo                                │
-│ ✅ Ver foto da encomenda                                                │
-│ ✅ Saber exatamente onde retirar                                        │
-│ ✅ Confirmar retirada sem instalar nada                                 │
-│ ✅ Histórico de entregas (opcional)                                     │
+│ Receber notificação no WhatsApp mesmo                                   │
+│ Ver foto da encomenda                                                   │
+│ Saber exatamente onde retirar                                           │
+│ Confirmar retirada sem instalar nada                                    │
+│ Histórico de entregas (opcional)                                        │
 ├─────────────────────────────────────────────────────────────────────────┤
 │ FRASES TÍPICAS:                                                         │
 │ "Se for no WhatsApp, perfeito!"                                         │
@@ -165,7 +165,7 @@ text
 Persona 4 – Síndico (Decisor)
 text
 ┌─────────────────────────────────────────────────────────────────────────┐
-│             PERSONA: SÍNDICO (DECISOR DE COMPRA)                      │
+│             PERSONA: SÍNDICO (DECISOR DE COMPRA)                        │
 ├─────────────────────────────────────────────────────────────────────────┤
 │ NOME: Roberto Santos                                                    │
 │ IDADE: 52 anos                                                          │
@@ -194,12 +194,12 @@ ATIVIDADE 4: MAPA DE JORNADA (VISÃO DA API)
 Jornada 1: Integração (Cliente Desenvolvedor)
 text
 ┌─────────────────────────────────────────────────────────────────────────┐
-│              JORNADA DO DESENVOLVEDOR - INTEGRAÇÃO                    │
+│              JORNADA DO DESENVOLVEDOR - INTEGRAÇÃO                      │
 ├─────────────────────────────────────────────────────────────────────────┤
 │                                                                         │
-│ 1. DESCOBERTA  →  2. TESTE      →  3. INTEGRAÇÃO  →  4. PRODUÇÃO     │
+│ 1. DESCOBERTA  →  2. TESTE      →  3. INTEGRAÇÃO  →  4. PRODUÇÃO        │
 │                                                                         │
-│    🔍📚           🧪🔬            💻🔧             🚀📊              │
+│    🔍📚           🧪🔬            💻🔧             🚀📊               │
 │    Encontra a     Cria conta      Usa SDK/API      Coloca em          │
 │    API no         sandbox         para integrar    produção com       │
 │    marketplace    gratuita        no app do        condomínios        │
@@ -707,87 +707,87 @@ text
 CANVAS FINAL DO LEAN INCEPTION (API)
 text
 ┌─────────────────────────────────────────────────────────────────────────┐
-│           LEAN INCEPTION CANVAS - RESUMO FINAL (API)                 │
+│           LEAN INCEPTION CANVAS - RESUMO FINAL (API)                    │
 ├─────────────────────────────────────────────────────────────────────────┤
 │                                                                         │
 │  🎯 VISÃO:                                                              │
-│  API de processamento de etiquetas de encomendas via OCR,              │
-│  notificação via WhatsApp e integração com apps condominiais           │
+│  API de processamento de etiquetas de encomendas via OCR,               │
+│  notificação via WhatsApp e integração com apps condominiais            │
 │                                                                         │
 │  👥 PERSONAS:                                                           │
-│  • Desenvolvedor de app condominial (cliente direto)                   │
-│  • Porteiro (usuário indireto via app)                                 │
-│  • Morador (recebe notificação WhatsApp)                               │
-│  • Síndico (decisor de compra)                                         │
+│  • Desenvolvedor de app condominial (cliente direto)                    │
+│  • Porteiro (usuário indireto via app)                                  │
+│  • Morador (recebe notificação WhatsApp)                                │
+│  • Síndico (decisor de compra)                                          │
 │                                                                         │
 │  🔧 CORE DA API:                                                        │
-│  • POST /v1/encomendas (foto → OCR → registro → notificação)          │
-│  • GET /v1/encomendas (consulta)                                       │
-│  • Webhooks (eventos)                                                  │
-│  • API Key (autenticação)                                              │
+│  • POST /v1/encomendas (foto → OCR → registro → notificação)            │
+│  • GET /v1/encomendas (consulta)                                        │
+│  • Webhooks (eventos)                                                   │
+│  • API Key (autenticação)                                               │
 │                                                                         │
 │  📩 CANAL DE NOTIFICAÇÃO:                                               │
-│  • WhatsApp (principal) - sem necessidade de instalar app              │
-│  • Push notification (via integração com apps existentes)              │
+│  • WhatsApp (principal) - sem necessidade de instalar app               │
+│  • Push notification (via integração com apps existentes)               │
 │                                                                         │
 │  🔗 INTEGRAÇÕES:                                                        │
-│  • Apps condominiais existentes (via API/Webhooks)                    │
-│  • WhatsApp Business API (notificações)                               │
-│  • Sistemas de gestão condominial (futuro)                            │
+│  • Apps condominiais existentes (via API/Webhooks)                      │
+│  • WhatsApp Business API (notificações)                                 │
+│  • Sistemas de gestão condominial (futuro)                              │
 │                                                                         │
 │  💰 MODELO DE NEGÓCIO:                                                  │
-│  • SaaS (assinatura mensal + por uso)                                  │
-│  • Planos: Starter (R$99) / Pro (R$299) / Enterprise                  │
-│  • Margem bruta > 70%                                                  │
+│  • SaaS (assinatura mensal + por uso)                                   │
+│  • Planos: Starter (R$99) / Pro (R$299) / Enterprise                    │
+│  • Margem bruta > 70%                                                   │
 │                                                                         │
 │  ⏱️ TIMELINE:                                                           │
-│  • MVP em 6 semanas                                                    │
-│  • 3 clientes piloto                                                   │
-│  • Expansão em 6 meses (20 condomínios)                               │
+│  • MVP em 6 semanas                                                     │
+│  • 3 clientes piloto                                                    │
+│  • Expansão em 6 meses (20 condomínios)                                 │
 │                                                                         │
-│  🎯 MÉTRICAS-CHAVE:                                                     │
-│  • Encomendas processadas/mês                                          │
-│  • Precisão do OCR > 70%                                              │
-│  • Uptime > 99,9%                                                      │
-│  • Churn < 5%                                                          │
+│  🎯 MÉTRICAS-CHAVE:                                                    │
+│  • Encomendas processadas/mês                                           │
+│  • Precisão do OCR > 70%                                                │
+│  • Uptime > 99,9%                                                       │
+│  • Churn < 5%                                                           │
 │                                                                         │
 └─────────────────────────────────────────────────────────────────────────┘
 PRÓXIMOS PASSOS IMEDIATOS
 text
 ┌─────────────────────────────────────────────────────────────────────────┐
-│              PRÓXIMOS PASSOS IMEDIATOS                               │
+│              PRÓXIMOS PASSOS IMEDIATOS                                  │
 ├─────────────────────────────────────────────────────────────────────────┤
 │                                                                         │
 │  SEMANA 1:                                                              │
-│  □ Definir stack tecnológica (Node.js vs Python)                       │
-│  □ Criar repositório no GitHub/GitLab                                  │
-│  □ Configurar ambiente de desenvolvimento                              │
-│  □ Escolher provedor de OCR (Google Vision vs Tesseract)               │
-│  □ Escolher provedor de WhatsApp (Twilio vs Z-API)                    │
+│  □ Definir stack tecnológica (Node.js vs Python)                        │
+│  □ Criar repositório no GitHub/GitLab                                   │
+│  □ Configurar ambiente de desenvolvimento                               │
+│  □ Escolher provedor de OCR (Google Vision vs Tesseract)                │
+│  □ Escolher provedor de WhatsApp (Twilio vs Z-API)                      │
 │                                                                         │
 │  SEMANA 2:                                                              │
-│  □ Implementar autenticação com API Key                                │
-│  □ Criar endpoint de health check                                      │
-│  □ Estruturar banco de dados                                          │
-│  □ Testar OCR com fotos reais de etiquetas                            │
+│  □ Implementar autenticação com API Key                                 │
+│  □ Criar endpoint de health check                                       │
+│  □ Estruturar banco de dados                                            │
+│  □ Testar OCR com fotos reais de etiquetas                              │
 │                                                                         │
 │  SEMANA 3:                                                              │
-│  □ Implementar POST /v1/encomendas                                    │
-│  □ Integrar WhatsApp                                                   │
-│  □ Criar template de mensagem                                         │
-│  □ Testar fluxo completo                                              │
+│  □ Implementar POST /v1/encomendas                                      │
+│  □ Integrar WhatsApp                                                    │
+│  □ Criar template de mensagem                                           │
+│  □ Testar fluxo completo                                                │
 │                                                                         │
 │  SEMANA 4:                                                              │
-│  □ Implementar webhooks                                                │
-│  □ Documentar API (OpenAPI)                                           │
-│  □ Criar Postman Collection                                           │
-│  □ Preparar sandbox                                                   │
+│  □ Implementar webhooks                                                 │
+│  □ Documentar API (OpenAPI)                                             │
+│  □ Criar Postman Collection                                             │
+│  □ Preparar sandbox                                                     │
 │                                                                         │
 │  SEMANA 5-6:                                                            │
-│  □ Recrutar 3 clientes piloto                                         │
-│  □ Coletar feedback                                                   │
-│  □ Ajustar performance                                                 │
-│  □ Lançar em produção                                                 │
+│  □ Recrutar 3 clientes piloto                                           │
+│  □ Coletar feedback                                                     │
+│  □ Ajustar performance                                                  │
+│  □ Lançar em produção                                                   │
 │                                                                         │
 └─────────────────────────────────────────────────────────────────────────┘
 Este Lean Inception completo fornece um guia detalhado para desenvolver sua API de Recebimento Inteligente de Encomendas, focando em:
