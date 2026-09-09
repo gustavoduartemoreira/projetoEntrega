@@ -18,7 +18,7 @@ CAPÍTULO 1: INTRODUÇÃO
 1.1 Contextualização
 text
 ┌─────────────────────────────────────────────────────────────────────────┐
-│              1.1 CONTEXTUALIZAÇÃO                                   │
+│              1.1 CONTEXTUALIZAÇÃO                                       │
 ├─────────────────────────────────────────────────────────────────────────┤
 │                                                                         │
 │  CENÁRIO ATUAL:                                                         │
@@ -166,124 +166,124 @@ text
 │  2.1.2 CONCEITOS FUNDAMENTAIS:                                         │
 │  ┌─────────────────────────────────────────────────────────────────┐   │
 │  │ ENTIDADES:                                                      │   │
-│  │ • Têm identidade única (ID)                                    │   │
+│  │ • Têm identidade única (ID)                                     │   │
 │  │ • Mutáveis ao longo do tempo                                    │   │
-│  │ • Ex: Encomenda, Morador, Notificação                          │   │
+│  │ • Ex: Encomenda, Morador, Notificação                           │   │
 │  │                                                                 │   │
 │  │ VALUE OBJECTS:                                                  │   │
-│  │ • Sem identidade própria                                       │   │
+│  │ • Sem identidade própria                                        │   │
 │  │ • Imutáveis                                                     │   │
 │  │ • Comparados por valor                                          │   │
-│  │ • Ex: Unidade, LocalArmazenamento, Telefone                    │   │
+│  │ • Ex: Unidade, LocalArmazenamento, Telefone                     │   │
 │  │                                                                 │   │
 │  │ AGGREGATES:                                                     │   │
 │  │ • Conjunto de entidades e VOs                                   │   │
-│  │ • Raiz do agregado (Aggregate Root)                            │   │
-│  │ • Garante invariantes de negócio                               │   │
-│  │ • Ex: Encomenda (root) + Unidade + LocalArmazenamento          │   │
+│  │ • Raiz do agregado (Aggregate Root)                             │   │
+│  │ • Garante invariantes de negócio                                │   │
+│  │ • Ex: Encomenda (root) + Unidade + LocalArmazenamento           │   │
 │  │                                                                 │   │
 │  │ REPOSITÓRIOS:                                                   │   │
-│  │ • Interface entre domínio e persistência                       │   │
-│  │ • Abstraem o acesso a dados                                    │   │
-│  │ • Ex: EncomendaRepository (interface)                          │   │
+│  │ • Interface entre domínio e persistência                        │   │
+│  │ • Abstraem o acesso a dados                                     │   │
+│  │ • Ex: EncomendaRepository (interface)                           │   │
 │  │                                                                 │   │
 │  │ DOMAIN EVENTS:                                                  │   │
-│  │ • Comunicam mudanças no domínio                                │   │
-│  │ • Permitem desacoplamento entre contextos                      │   │
-│  │ • Ex: EncomendaRegistrada, EncomendaRetirada                   │   │
+│  │ • Comunicam mudanças no domínio                                 │   │
+│  │ • Permitem desacoplamento entre contextos                       │   │
+│  │ • Ex: EncomendaRegistrada, EncomendaRetirada                    │   │
 │  │                                                                 │   │
 │  │ BOUNDED CONTEXTS:                                               │   │
 │  │ • Delimitam responsabilidades                                   │   │
-│  │ • Cada contexto tem sua linguagem                              │   │
-│  │ • Comunicação via eventos/APIs                                 │   │
-│  │ • Ex: Recebimento, Notificação, OCR                            │   │
+│  │ • Cada contexto tem sua linguagem                               │   │
+│  │ • Comunicação via eventos/APIs                                  │   │
+│  │ • Ex: Recebimento, Notificação, OCR                             │   │
 │  └─────────────────────────────────────────────────────────────────┘   │
-│                                                                         │
+│                                                                        │
 │  2.1.3 PADRÕES ARQUITETURAIS:                                          │
 │  ┌─────────────────────────────────────────────────────────────────┐   │
 │  │ LAYERED ARCHITECTURE:                                           │   │
-│  │ • Domain Layer (núcleo)                                        │   │
-│  │ • Application Layer (use cases)                                │   │
-│  │ • Infrastructure Layer (persistência, APIs)                    │   │
-│  │ • Presentation Layer (REST API)                                │   │
+│  │ • Domain Layer (núcleo)                                         │   │
+│  │ • Application Layer (use cases)                                 │   │
+│  │ • Infrastructure Layer (persistência, APIs)                     │   │
+│  │ • Presentation Layer (REST API)                                 │   │
 │  │                                                                 │   │
 │  │ HEXAGONAL ARCHITECTURE (Ports & Adapters):                      │   │
-│  │ • Ports: interfaces do domínio                                 │   │
-│  │ • Adapters: implementações (PostgreSQL, WhatsApp, OCR)         │   │
-│  │ • Testabilidade: mocks substituem adapters                     │   │
+│  │ • Ports: interfaces do domínio                                  │   │
+│  │ • Adapters: implementações (PostgreSQL, WhatsApp, OCR)          │   │
+│  │ • Testabilidade: mocks substituem adapters                      │   │
 │  └─────────────────────────────────────────────────────────────────┘   │
-│                                                                         │
-└─────────────────────────────────────────────────────────────────────────┘
+│                                                                        │
+└────────────────────────────────────────────────────────────────────────┘
 2.2 OCR (Optical Character Recognition)
 text
-┌─────────────────────────────────────────────────────────────────────────┐
-│              2.2 OCR (OPTICAL CHARACTER RECOGNITION)               │
-├─────────────────────────────────────────────────────────────────────────┤
-│                                                                         │
-│  2.2.1 DEFINIÇÃO:                                                       │
-│  Tecnologia que converte imagens de texto em texto editável             │
-│                                                                         │
-│  2.2.2 TIPOS DE OCR:                                                    │
+┌────────────────────────────────────────────────────────────────────────┐
+│              2.2 OCR (OPTICAL CHARACTER RECOGNITION)                   │
+├────────────────────────────────────────────────────────────────────────┤
+│                                                                        │
+│  2.2.1 DEFINIÇÃO:                                                      │
+│  Tecnologia que converte imagens de texto em texto editável            │
+│                                                                        │
+│  2.2.2 TIPOS DE OCR:                                                   │
 │  ┌─────────────────────────────────────────────────────────────────┐   │
 │  │ OCR TRADICIONAL:                                                │   │
-│  │ • Tesseract (open source)                                      │   │
-│  │ • Baseado em padrões e fontes                                  │   │
-│  │ • Precisão: 70-85% em etiquetas                                │   │
-│  │ • Vantagem: gratuito, on-premise                               │   │
+│  │ • Tesseract (open source)                                       │   │
+│  │ • Baseado em padrões e fontes                                   │   │
+│  │ • Precisão: 70-85% em etiquetas                                 │   │
+│  │ • Vantagem: gratuito, on-premise                                │   │
 │  │                                                                 │   │
 │  │ OCR COM DEEP LEARNING:                                          │   │
-│  │ • Google Vision API                                            │   │
-│  │ • Amazon Textract                                              │   │
-│  │ • Azure Computer Vision                                        │   │
-│  │ • Precisão: 90-95% em etiquetas                                │   │
-│  │ • Vantagem: maior precisão, suporte a diferentes layouts       │   │
+│  │ • Google Vision API                                             │   │
+│  │ • Amazon Textract                                               │   │
+│  │ • Azure Computer Vision                                         │   │
+│  │ • Precisão: 90-95% em etiquetas                                 │   │
+│  │ • Vantagem: maior precisão, suporte a diferentes layouts        │   │
 │  └─────────────────────────────────────────────────────────────────┘   │
-│                                                                         │
+│                                                                        │
 │  2.2.3 TÉCNICAS DE PRÉ-PROCESSAMENTO:                                  │
 │  • Binarização (converter para preto e branco)                         │
 │  • Redução de ruído                                                    │
 │  • Correção de inclinação (deskew)                                     │
 │  • Detecção de bounding boxes                                          │
 │  • Segmentação de regiões de interesse                                 │
-│                                                                         │
+│                                                                        │
 │  2.2.4 EXTRAÇÃO DE CAMPOS ESPECÍFICOS:                                 │
-│  • Expressões regulares para tracking                                 │
+│  • Expressões regulares para tracking                                  │
 │  • Named Entity Recognition (NER) para nomes                           │
 │  • Heurísticas para unidade/apartamento                                │
-│                                                                         │
-└─────────────────────────────────────────────────────────────────────────┘
+│                                                                        │
+└────────────────────────────────────────────────────────────────────────┘
 2.3 WhatsApp Business API
 text
-┌─────────────────────────────────────────────────────────────────────────┐
-│              2.3 WHATSAPP BUSINESS API                              │
-├─────────────────────────────────────────────────────────────────────────┤
-│                                                                         │
-│  2.3.1 VISÃO GERAL:                                                     │
+┌────────────────────────────────────────────────────────────────────────┐
+│              2.3 WHATSAPP BUSINESS API                                 │
+├────────────────────────────────────────────────────────────────────────┤
+│                                                                        │
+│  2.3.1 VISÃO GERAL:                                                    │
 │  • API oficial do WhatsApp para empresas                               │
-│  • Permite envio de mensagens programáticas                             │
-│  • Templates pré-aprovados                                              │
-│  • Altas taxas de leitura (98%)                                         │
-│                                                                         │
-│  2.3.2 PROVEDORES:                                                      │
+│  • Permite envio de mensagens programáticas                            │
+│  • Templates pré-aprovados                                             │
+│  • Altas taxas de leitura (98%)                                        │
+│                                                                        │
+│  2.3.2 PROVEDORES:                                                     │
 │  ┌─────────────────────────────────────────────────────────────────┐   │
 │  │ OFICIAIS:                                                       │   │
-│  │ • Meta (Facebook) - API oficial                                │   │
-│  │ • Twilio - parceiro oficial                                    │   │
-│  │ • MessageBird - parceiro oficial                               │   │
+│  │ • Meta (Facebook) - API oficial                                 │   │
+│  │ • Twilio - parceiro oficial                                     │   │
+│  │ • MessageBird - parceiro oficial                                │   │
 │  │                                                                 │   │
 │  │ NÃO OFICIAIS (mais baratos):                                    │   │
-│  │ • Z-API                                                        │   │
+│  │ • Z-API                                                         │   │
 │  │ • Evolution API                                                 │   │
 │  │ • WPPConnect                                                    │   │
 │  │ • Risco: bloqueio da conta                                      │   │
 │  └─────────────────────────────────────────────────────────────────┘   │
-│                                                                         │
+│                                                                        │
 │  2.3.3 TEMPLATES DE MENSAGEM:                                          │
 │  • Necessário aprovação prévia                                         │
-│  • Variáveis dinâmicas ({{1}}, {{2}}, etc.)                           │
-│  • Exemplo: "📦 Encomenda de {{1}} chegou! Local: {{2}}"              │
-│                                                                         │
-└─────────────────────────────────────────────────────────────────────────┘
+│  • Variáveis dinâmicas ({{1}}, {{2}}, etc.)                            │
+│  • Exemplo:"Encomenda de {{1}} chegou! Local: {{2}}"                   │
+│                                                                        │
+└────────────────────────────────────────────────────────────────────────┘
 2.4 Arquitetura REST
 text
 ┌─────────────────────────────────────────────────────────────────────────┐
