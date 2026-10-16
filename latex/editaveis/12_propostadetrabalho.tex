@@ -1,0 +1,88 @@
+\chapter[Proposta de Trabalho]{Proposta de Trabalho}
+\label{cap:proposta}
+
+Este capítulo apresenta a proposta de desenvolvimento do RecebeAPI, uma API REST para automatizar o recebimento, a identificação e a notificação de encomendas em condomínios residenciais e comerciais. São descritos o problema, os objetivos, a justificativa, o escopo, os requisitos, a arquitetura, o fluxo principal.
+
+\section{Contextualização e problema}
+
+O recebimento de encomendas em condomínios costuma ser manual. O funcionário do condomínio precisa ler a etiqueta, digitar os dados em um sistema ou planilha ou anotar em um livro de registro e avisar o morador individualmente. Esse processo pode causar atrasos na entrega, extravio de pacotes, erros de registro, falhas de comunicação com os moradores e sobrecarga da portaria.
+
+Neste contexto, a questão que guia este trabalho é: como automatizar o recebimento de encomendas com o desenvolvimento de uma API que realiza o registro a partir da fotografia da etiqueta, combinando leitura de códigos de barras com e QR Code utilizando \textit{Optical Character Recognition} (OCR), e que notifique os moradores em tempo real, utilizando engenharia de software por meio de \textit{Domain-Driven Design} (DDD) para estabelecer de forma clara os limites do domínio do problema.
+
+\section{Objetivos}
+
+\subsection{Objetivo geral}
+
+Desenvolver uma API REST que automatize o recebimento de encomendas em condomínios, extraindo os dados das etiquetas por leitura de QR Code, código de barras e OCR, notificando os moradores via WhatsApp e adotando uma arquitetura baseada em DDD.
+
+\subsection{Objetivos específicos}
+
+\begin{itemize}
+	\item Levantar os requisitos funcionais e não funcionais junto a porteiros, moradores e síndicos.
+	\item Modelar o domínio com DDD, definindo contextos delimitados, entidades, \textit{Value Objects}, agregados e eventos de domínio.
+	\item Implementar o processamento das imagens, com leitura de QR Codes e códigos de barras e OCR, incluindo a validação por nível de confiança.
+	\item Integrar o envio de notificações por meio da WhatsApp API ou aplicativo do condomínio já existente.
+	\item Desenvolver os \textit{endpoints} para o gerenciamento das encomendas e disponibilizar \textit{webhooks} para integração com aplicações condominiais.
+	\item Avaliar a solução por meio de métricas de desempenho, precisão e confiabilidade.
+\end{itemize}
+
+\section{Justificativa}
+
+O trabalho visa aplicar DDD em um domínio real e reúne visão computacional, APIs de mensageria e arquitetura de software. De forma prática, a automação busca reduzir o tempo de registro de encomendas, com o objetivo de diminuir erros de digitação, melhorar a comunicação com os moradores e reduzir ocorrências de extravio. Por ser uma API, a solução pode ser incorporada a aplicativos condominiais já existentes, o que evita o desenvolvimento de módulos nesses sistemas e facilita a integração com o WhatsApp.
+
+\section{Escopo}
+
+O RecebeAPI atua como um serviço de \textit{backend}, e não como um sistema completo de gestão condominial. A interface com os usuários finais é feita por canais externos, como o WhatsApp e o aplicativo do próprio condomínio.
+
+\begin{itemize}
+	\item \textbf{Incluído:} recebimento da fotografia da etiqueta; leitura de QR Code e código de barras; OCR complementar; registro da encomenda; notificação por WhatsApp; consulta de status e histórico; \textit{webhooks}; relatórios básicos; autenticação por API Key; documentação OpenAPI.
+	\item \textbf{Fora do escopo:} aplicativo móvel para a portaria; interface web para usuários finais; 
+\end{itemize}
+
+\section{Requisitos}
+
+Nesta seção, serão apresentados os requisitos funcionais e não funcionais do RecebeAPI.O Quadro~\ref{quad:requisitos-funcionais} apresenta os principais requisitos funcionais, e o Quadro~\ref{quad:requisitos-nao-funcionais}, os não funcionais.
+
+\begin{quadro}[htbp]
+	\centering
+	\caption{Principais requisitos funcionais.}
+	\label{quad:requisitos-funcionais}
+	\begin{tabular}{|l|p{11cm}|}
+		\hline
+		\textbf{ID} & \textbf{Descrição} \\ \hline
+		RF-01 & Receber e armazenar a fotografia da etiqueta (JPEG ou PNG). \\ \hline
+		RF-02 & Ler QR Codes e códigos de barras presentes na etiqueta antes do OCR. \\ \hline
+		RF-03 & Extrair por OCR destinatário, remetente, unidade, rastreamento e transportadora, com nível de confiança. \\ \hline
+		RF-04 & Exigir confirmação manual quando a confiança for baixa ou houver inconsistência entre o código lido e o OCR. \\ \hline
+		RF-05 & Registrar a encomenda somente com dados completos e consistentes. \\ \hline
+		RF-06 & Registrar o local de armazenamento e o histórico de suas alterações. \\ \hline
+		RF-07 & Notificar o morador por WhatsApp sobre a chegada da encomenda. \\ \hline
+		RF-08 & Disponibilizar \textit{webhooks} para eventos de registro, notificação, retirada e expiração. \\ \hline
+		RF-09 & Consultar status e histórico por unidade, morador, data ou código de rastreio. \\ \hline
+		RF-10 & Confirmar a retirada, impedindo nova notificação após esse evento. \\ \hline
+		RF-11 & Gerar relatórios de encomendas recebidas, retiradas e pendentes. \\ \hline
+		RF-12 & Autenticar clientes integradores por API Key. \\ \hline
+	\end{tabular}
+\end{quadro}
+
+\begin{quadro}[htbp]
+	\centering
+	\caption{Principais requisitos não funcionais.}
+	\label{quad:requisitos-nao-funcionais}
+	\begin{tabular}{|l|p{11cm}|}
+		\hline
+		\textbf{ID} & \textbf{Descrição} \\ \hline
+		RNF-01 & Tempo de registro inferior a 30 segundos em cenários típicos. \\ \hline
+		RNF-02 & Alta disponibilidade e robustez em horários de pico. \\ \hline
+		RNF-03 & Proteção dos \textit{endpoints}, das imagens e dos dados pessoais dos moradores. \\ \hline
+		RNF-04 & Fluxo simples para o porteiro, com pouca digitação manual. \\ \hline
+		RNF-05 & Escalabilidade do processamento de imagens e da fila de notificações. \\ \hline
+		RNF-06 & Observabilidade, com registro separado das falhas de leitura de código, OCR e integrações. \\ \hline
+		RNF-07 & Documentação técnica clara para os integradores. \\ \hline
+	\end{tabular}
+\end{quadro}
+
+
+\section{Arquitetura proposta}
+
+Escrver sobre a arquitetura
