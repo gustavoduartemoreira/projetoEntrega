@@ -1,0 +1,106 @@
+\chapter{Suporte Tecnológico}
+
+
+Este capítulo lista as ferramentas tecnológicas que serão adotadas inicialmente no desenvolvimento da RecebeAPI, com o objetivo de fornecer um ambiente de desenvolvimento consistente e fácil de reproduzir. A técnica de separação entre o domínio e a infraestrutura deve permitir que a substituição de componentes externos ocorra sem impactar as regras de negócio.
+
+A Seção \ref{sec:ferramentas-apoio} especifica as ferramentas de apoio à redação e ao versionamento. A Seção \ref{sec:ferramentas-desenvolvimento} detalha os recursos usados na implementação e nos testes da API. A Seção \ref{sec:resumo-suporte} resume as ferramentas em um quadro.
+
+\section{Ferramentas de Apoio Geral}
+\label{sec:ferramentas-apoio}
+
+Nesta seção são descritas as ferramentas que apoiam a redação, o versionamento e a organização do projeto, sem vínculo direto com a execução da API.
+
+\subsection{Git e GitHub}
+
+O Git é o sistema de controle de versão utilizado para registrar a evolução do código e da documentação. O GitHub hospeda o repositório do projeto e oferece recursos de rastreamento de tarefas (\textit{issues}), revisão de alterações e integração contínua \cite{github2026}. Esses recursos permitem manter a rastreabilidade das decisões e das entregas, o que é especialmente relevante em um trabalho conduzido individualmente, no qual o histórico serve como registro do processo \cite{scrumsolo2016}.
+
+\section{Ferramentas de Desenvolvimento}
+\label{sec:ferramentas-desenvolvimento}
+
+Esta seção descreve os recursos tecnológicos usados na implementação e nos testes da API. A arquitetura segue o \textit{Domain-Driven Design} (DDD) \cite{evans2003}, de modo que as ferramentas de infraestrutura, como banco de dados, OCR e mensageria, ficam isoladas da camada de domínio por meio de interfaces.
+
+\subsection{Python}
+
+Python é uma linguagem de programação de alto nível, de tipagem dinâmica e com suporte a anotações de tipo, amplamente utilizada em desenvolvimento web, ciência de dados e visão computacional \cite{python2026}. Foi escolhida por reunir, em um único ecossistema, bibliotecas maduras para construção de APIs, acesso a banco de dados, processamento de imagens e OCR, o que reduz o esforço de integração.
+
+Para aplicar o DDD em Python, as entidades e os \textit{Value Objects} são implementados com classes e \textit{dataclasses} imutáveis, e os repositórios são definidos como interfaces abstratas na camada de domínio. As anotações de tipo, combinadas a uma ferramenta de verificação estática, ajudam a manter as invariantes do domínio, compensando a ausência de tipagem obrigatória da linguagem.
+
+\subsection{FastAPI}
+
+O FastAPI é um \textit{framework} para construção de APIs REST em Python, baseado em anotações de tipo e em operações assíncronas \cite{fastapi2026}. Ele gera automaticamente a documentação interativa no padrão OpenAPI \cite{openapi2026}, o que atende ao requisito de documentação da API e facilita a integração por empresas de software condominial. Também oferece mecanismos de injeção de dependências, utilizados para ligar os casos de uso às implementações concretas dos repositórios e dos serviços externos. O FastAPI compõe a camada de interface da aplicação, sem conter regras de negócio.
+
+\subsection{Pydantic}
+
+O Pydantic é uma biblioteca de validação de dados baseada em anotações de tipo \cite{pydantic2026}. É utilizada para definir e validar os contratos de entrada e saída dos \textit{endpoints}, como os dados de registro de encomendas e as cargas dos \textit{webhooks}, impedindo que dados malformados cheguem à camada de aplicação.
+
+\subsection{PostgreSQL}
+
+O PostgreSQL é um sistema gerenciador de banco de dados relacional de código aberto, reconhecido por sua robustez, conformidade com o padrão SQL e suporte a transações \cite{postgresql2026}. Será utilizado para persistir encomendas, moradores, unidades, notificações e o histórico de eventos, atendendo aos requisitos de rastreabilidade e auditoria.
+
+\subsection{SQLAlchemy e Alembic}
+
+O SQLAlchemy é uma biblioteca de mapeamento objeto-relacional (ORM) para Python \cite{sqlalchemy2026}. Na arquitetura proposta, seu uso fica restrito à camada de infraestrutura, onde as implementações dos repositórios convertem os modelos de persistência em objetos de domínio. O Alembic, ferramenta de migração de esquemas construída sobre o SQLAlchemy, versiona as alterações do banco de dados e permite reproduzi-las em diferentes ambientes \cite{alembic2026}.
+
+\subsection{OpenCV}
+
+O OpenCV é uma biblioteca de código aberto de visão computacional, com interface para Python \cite{opencv2026}. É empregada no pré-processamento das fotos das etiquetas, em operações como conversão para tons de cinza, redução de ruído, binarização e correção de orientação, que aumentam a qualidade da imagem antes da leitura de códigos e do OCR. O OpenCV também pode apoiar a detecção de QR Codes, conforme os recursos disponíveis na versão adotada.
+
+\subsection{Leitura de QR Code e código de barras}
+
+Os requisitos preveem a leitura de QR Codes e códigos de barras antes do OCR, priorizando identificadores únicos da encomenda quando consistentes. Para essa etapa, será utilizada uma biblioteca Python de decodificação de códigos, como a \texttt{pyzbar} ou a \texttt{zxing-cpp}, encapsulada em uma interface própria. A escolha definitiva entre as opções será feita com base em testes comparativos com imagens de etiquetas, registrados na avaliação do protótipo.
+
+\subsection{Tesseract OCR}
+
+O Tesseract é um mecanismo de OCR de código aberto, capaz de reconhecer texto em diversos idiomas, inclusive o português \cite{tesseract2026}. Será usado por meio de um adaptador Python para extrair destinatário, remetente, unidade e código de rastreamento das etiquetas, além do nível de confiança de cada leitura. Esse valor sustenta a regra de negócio que exige confirmação manual quando a confiança é inferior a 40\%. Por estar atrás de uma interface do domínio, o Tesseract pode ser substituído por um serviço de OCR em nuvem, alternativa prevista no plano de arquitetura, sem impacto nas regras de negócio.
+
+\subsection{WhatsApp Business Platform}
+
+A notificação ao morador utiliza o WhatsApp como canal prioritário. A integração pode ser feita pela API oficial da plataforma \cite{whatsapp2026} ou por um provedor intermediário, como os citados no plano de arquitetura. O acesso ao canal depende de credenciais, aprovação de modelos de mensagem e custos do provedor; por isso, a integração é isolada em um adaptador, e nos testes automatizados é substituída por uma implementação simulada. A validação com um provedor real será tratada como etapa posterior, condicionada à disponibilidade dessas credenciais.
+
+\subsection{Pytest e HTTPX}
+
+O \texttt{pytest} é o \textit{framework} de testes adotado para a validação das regras de domínio, dos casos de uso e dos \textit{endpoints} \cite{pytest2026}. Seus recursos de parametrização e \textit{fixtures} facilitam a escrita de testes das regras de negócio, como o avanço do ciclo de vida da encomenda sem retorno a estados anteriores e a impossibilidade de notificar uma encomenda já retirada. O HTTPX é um cliente HTTP para Python que permite exercitar a API em testes de integração \cite{httpx2026}. As integrações externas são substituídas por \textit{mocks} ou implementações simuladas, tornando os testes determinísticos.
+
+\subsection{Ruff e verificação estática de tipos}
+
+O Ruff é um \textit{linter} e formatador de código Python \cite{ruff2026}, utilizado para padronizar o estilo e detectar problemas comuns. Complementarmente, uma ferramenta de verificação estática de tipos, como \texttt{mypy} ou \texttt{pyright}, valida as anotações de tipo, o que reforça a consistência do modelo de domínio.
+
+\subsection{Docker e Docker Compose}
+
+O Docker é uma plataforma de contêinerização que empacota a aplicação e suas dependências em contêineres isolados, garantindo comportamento consistente entre ambientes \cite{docker2026}. O Docker Compose orquestra múltiplos serviços, como a API e o banco de dados PostgreSQL, a partir de um único arquivo de configuração. Seu uso é importante neste trabalho porque o Tesseract e o OpenCV dependem de bibliotecas nativas do sistema, cuja instalação passa a ser descrita de forma reproduzível na imagem da aplicação.
+
+\subsection{Postman}
+
+O Postman, ou ferramenta equivalente de cliente HTTP, é usado para a exploração manual dos \textit{endpoints} durante o desenvolvimento e para a demonstração do fluxo completo, desde o envio da foto da etiqueta até a confirmação de retirada.
+
+\section{Resumo do Capítulo}
+\label{sec:resumo-suporte}
+
+O Quadro \ref{quad:ferramentas} resume as ferramentas adotadas, sua finalidade e a camada da arquitetura em que atuam.
+
+\begin{quadro}[htbp]
+	\centering
+	\caption{Ferramentas utilizadas no desenvolvimento da RecebeAPI.}
+	\label{quad:ferramentas}
+	\small
+	\begin{tabular}{|p{3.6cm}|p{7.2cm}|p{2.6cm}|}
+		\hline
+		\textbf{Ferramenta} & \textbf{Finalidade} & \textbf{Camada} \\ \hline
+		Overleaf & Redação da monografia em \LaTeX{} & Apoio \\ \hline
+		Git e GitHub & Versionamento, \textit{issues} e hospedagem do código & Apoio \\ \hline
+		Markdown e Mermaid & Documentação e diagramas versionados & Apoio \\ \hline
+		Python & Linguagem de implementação & Todas \\ \hline
+		FastAPI e OpenAPI & API REST e documentação dos \textit{endpoints} & Interface \\ \hline
+		Pydantic & Validação dos contratos de entrada e saída & Interface \\ \hline
+		PostgreSQL & Persistência de encomendas e histórico de eventos & Infraestrutura \\ \hline
+		SQLAlchemy e Alembic & Mapeamento objeto-relacional e migrações & Infraestrutura \\ \hline
+		OpenCV & Pré-processamento das imagens das etiquetas & Infraestrutura \\ \hline
+		\texttt{pyzbar} ou \texttt{zxing-cpp} & Leitura de QR Code e código de barras & Infraestrutura \\ \hline
+		Tesseract OCR & Extração de texto e confiança da leitura & Infraestrutura \\ \hline
+		WhatsApp (API oficial ou provedor) & Notificação do morador & Infraestrutura \\ \hline
+		Pytest e HTTPX & Testes de domínio, casos de uso e \textit{endpoints} & Qualidade \\ \hline
+		Ruff e \texttt{mypy}/\texttt{pyright} & Padronização de código e verificação de tipos & Qualidade \\ \hline
+		Docker e Docker Compose & Ambiente reproduzível de desenvolvimento e testes & Ambiente \\ \hline
+		Postman & Testes manuais e demonstração da API & Qualidade \\ \hline
+	\end{tabular}
+\end{quadro}

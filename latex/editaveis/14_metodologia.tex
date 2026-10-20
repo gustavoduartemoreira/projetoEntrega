@@ -1,0 +1,52 @@
+\chapter[Metodologia]{Metodologia}
+\label{cap:metodologia}
+
+\section{Metodologia de desenvolvimento}
+
+O desenvolvimento adotará uma abordagem ágil adaptada ao trabalho individual, tendo como referência o \textit{Scrum Solo}, proposta que articula práticas do \textit{Scrum} e do \textit{Personal Software Process} (PSP) para apoiar o desenvolvimento de software por uma única pessoa \citeonline{scrumsolo2016}. Nessa combinação, o \textit{Scrum} contribui para organizar e priorizar o trabalho em ciclos curtos, enquanto o PSP orienta o planejamento e o acompanhamento do processo individual, incluindo estimativas de esforço e atenção à qualidade. No RecebeAPI, essa articulação será aplicada de forma simplificada: as atividades serão priorizadas em um quadro Kanban no \href{https://github.com/users/gustavoduartemoreira/projects/2/views/1}{\textit{GitHub Projects}}\footnote{\url{https://github.com/users/gustavoduartemoreira/projects/2/views/1}}, planejadas em ciclos semanais e acompanhadas por registros de esforço e de validação. Não serão adotados integralmente os processos nem as cerimônias previstos para equipes.
+
+
+Os ciclos semanais estabelecerão momentos regulares de planejamento e revisão, mantendo um fluxo contínuo de atividades. Eles não serão tratados como \textit{sprints} rígidas: as tarefas poderão ser repriorizadas ou ajustadas durante o ciclo quando surgirem novas informações, dependências ou dificuldades técnicas.
+
+\subsection{Organização do quadro Kanban}
+
+No GitHub Projects, cada atividade será representada por um cartão e movimentada entre quatro colunas, conforme seu estado no fluxo de trabalho:
+
+\begin{itemize}
+	\item \textbf{A fazer(\textit{Todo}):} atividades priorizadas que ainda não foram iniciadas, incluindo requisitos, melhorias e correções identificadas durante o desenvolvimento.
+	\item \textbf{Fazendo(\textit{Doing}):} atividade em execução. Para favorecer o foco e a conclusão das tarefas, será mantida, sempre que possível, uma atividade principal por vez.
+	\item \textbf{Aguardando validação(\textit{Waiting}):} atividade implementada que depende de revisão, execução de testes ou verificação dos critérios definidos antes de ser considerada concluída.
+	\item \textbf{Concluídos(\textit{Done}):} atividades que passaram pela validação prevista e atendem aos critérios de conclusão.
+\end{itemize}
+
+A ordem dos cartões em ``A fazer'' indicará a prioridade. O quadro do GitHub Projects será a ferramenta de acompanhamento do projeto e será revisto regularmente para atualizar o andamento, reordenar atividades, incluir novos itens e dividir tarefas que se mostrarem complexas. Uma atividade só será movida para ``Concluídos'' após a verificação dos critérios de aceitação e da realização dos testes necessários.
+
+\subsection{Cartões e ciclos de trabalho}
+
+Os cartões serão criados e detalhados no formato de histórias de usuário ou tarefas técnicas, conforme apropriado. Com o seguinte formato proposto: ``Como [perfil], quero [funcionalidade], para [benefício]''. 
+No RecebeAPI, os perfis e objetivos estarão relacionados aos atores do fluxo, como o porteiro que registra a encomenda, o morador que recebe a notificação e o sistema condominial que consome a API. Atividades técnicas, de pesquisa ou de infraestrutura poderão ser registradas como tarefas quando não corresponderem diretamente a uma história de usuário.
+
+Os cartões conterão uma descrição, tarefas necessárias, prioridade, critérios de aceitação e uma estimativa de tempo para auxiliar o planejamento. Para incorporar, de forma enxuta, práticas de acompanhamento individual associadas ao PSP, o tempo efetivamente empregado e os resultados da validação — como testes executados, defeitos ou impedimentos identificados — serão registrados junto às atividades. No início de cada ciclo semanal será definido um conjunto de atividades com base nas prioridades e dependências do projeto. Ao final, a revisão individual considerará o que foi concluído, o que permanece em andamento, as diferenças entre o tempo estimado e o realizado e os impedimentos encontrados; essas informações poderão orientar estimativas e prioridades dos ciclos seguintes.
+
+\section{Etapas da pesquisa e do desenvolvimento}
+
+As atividades do trabalho serão organizadas nas etapas a seguir para favorecer o planejamento e o acompanhamento no GitHub Projects. As etapas podem ser realizadas ao mesmo tempo, e poderão ser retomadas ou ajustadas conforme as necessidades identificadas durante a pesquisa e o desenvolvimento. A implementação e a avaliação também poderão gerar novas questões e motivar revisões nas etapas anteriores.
+
+\begin{enumerate}
+	\item \textbf{Pesquisa bibliográfica:} estudo de visão computacional, leitura de QR Codes e códigos de barras, OCR, APIs REST, integração de sistemas, DDD, engenharia de software e testes. A revisão poderá ser aprofundada ao longo do trabalho, conforme questões surjam nas demais atividades.
+	\item \textbf{Levantamento e organização dos requisitos:} identificação e consolidação dos requisitos funcionais e não funcionais, das regras de negócio e dos limites do produto, considerando os documentos de planejamento do RecebeAPI. Os requisitos poderão ser revistos à medida que a pesquisa e a modelagem avancem.
+	\item \textbf{Modelagem da solução:} elaboração e atualização do fluxo de recebimento, dos contextos delimitados, das entidades, dos objetos de valor, dos eventos e dos contratos necessários às integrações, em articulação com o levantamento de requisitos.
+	\item \textbf{Implementação incremental:} construção dos componentes da API e integração progressiva da leitura de códigos, do OCR, da persistência e das notificações, priorizando o fluxo essencial de registro e retirada. A implementação poderá ocorrer em incrementos, com retorno à modelagem e aos requisitos quando necessário.
+	\item \textbf{Verificação e avaliação:} execução dos testes e coleta de medidas do processamento de imagens e do fluxo de notificação. Os resultados serão analisados em relação aos critérios e às metas definidos e poderão orientar ajustes nas etapas de implementação, modelagem ou requisitos.
+	\item \textbf{Documentação:} registro contínuo das decisões de arquitetura, dos requisitos, dos procedimentos de teste e dos resultados obtidos. A redação do trabalho acompanhará o desenvolvimento, com revisão e consolidação progressivas, em vez de ocorrer somente ao final.
+\end{enumerate}
+
+\section{Políticas de desenvolvimento e versionamento}
+
+O código-fonte e os artefatos do projeto serão versionados com Git em repositório \href{https://github.com/gustavoduartemoreira/projetoEntrega}{GitHub}\footnote{\url{https://github.com/gustavoduartemoreira/projetoEntrega}}  destinado ao trabalho. O \href{https://github.com/users/gustavoduartemoreira/projects/2/views/1}{GitHub Projects}\footnote{\url{https://github.com/users/gustavoduartemoreira/projects/2/views/1}} será utilizado para controlar o projeto: os cartões do quadro Kanban organizarão as atividades, enquanto \textit{issues} poderão registrar descrições, tarefas e critérios de aceitação mais detalhados. As alterações serão registradas em \textit{commits}; quando associada a uma \textit{issue}, a mensagem do commit fará referência ao identificador correspondente.
+
+O desenvolvimento deverá ser realizado em ramos (\textit{branches}) separados por funcionalidade, mantendo-se o ramo principal (\textit{main}) como referência para versões estáveis. As alterações serão incorporadas à ele após revisão e validação da atividade, por meio de \textit{pull request}. Com o desenvolvimento individual, o fluxo de trabalho não prevê revisão por outro desenvolvedor, a validação será apoiada por testes, inspeção de mudanças e verificação dos critérios de aceitação.
+
+\section{Verificação e avaliação}
+
+A desenvolver...

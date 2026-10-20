@@ -31,12 +31,13 @@ EDITAVEIS_SOURCES = 01_informacoes.tex \
 					09_simbolos.tex \
 					10_introducao.tex \
 					11_fundamentacaoteorica.tex \
-					12_propostadetrabalho.tex \
-					13_metodologia.tex \
-					14_resultados.tex \
-					15_conclusao.tex \
-					16_apendices.tex \
-					17_anexos.tex
+					12_suporteTecnologico.tex \
+					13_propostadetrabalho.tex \
+					14_metodologia.tex \
+					15_resultados.tex \
+					16_conclusao.tex \
+					17_apendices.tex \
+					18_anexos.tex
 
 EDITAVEIS_FILES = $(addprefix $(EDITAVEIS_DIR)/, $(EDITAVEIS_SOURCES))
 
