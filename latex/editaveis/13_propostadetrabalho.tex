@@ -7,28 +7,30 @@ Este capítulo apresenta a proposta de desenvolvimento do RecebeAPI, uma API RES
 
 O recebimento de encomendas em condomínios costuma ser manual. O funcionário do condomínio precisa ler a etiqueta, digitar os dados em um sistema ou planilha ou anotar em um livro de registro e avisar o morador individualmente. Esse processo pode causar atrasos na entrega, extravio de pacotes, erros de registro, falhas de comunicação com os moradores e sobrecarga da portaria.
 
-Neste contexto, a questão que guia este trabalho é: como automatizar o recebimento de encomendas com o desenvolvimento de uma API que realiza o registro a partir da fotografia da etiqueta, combinando leitura de códigos de barras com e QR Code utilizando \textit{Optical Character Recognition} (OCR), e que notifique os moradores em tempo real, utilizando engenharia de software por meio de \textit{Domain-Driven Design} (DDD) para estabelecer de forma clara os limites do domínio do problema.
 
-\section{Objetivos}
 
-\subsection{Objetivo geral}
+Neste contexto, a questão que guia este trabalho é: aplicar engenharia de software usando a abordagem de \textit{Domain-Driven Design} (DDD) para estabelecer de forma clara os limites do domínio do problema, para automatizar o recebimento de encomendas em condomínios realizando o desenvolvimento de uma \textit{Application Programming Interface} (API) que faça o registro a partir da fotografia da etiqueta, combinando leitura de códigos de barras com e QR Code utilizando \textit{Optical Character Recognition} (OCR), e que notifique os moradores em tempo real.
 
-Desenvolver uma API REST que automatize o recebimento de encomendas em condomínios, extraindo os dados das etiquetas por leitura de QR Code, código de barras e OCR, notificando os moradores via WhatsApp e adotando uma arquitetura baseada em DDD.
+% \section{Objetivos}
 
-\subsection{Objetivos específicos}
+% \subsection{Objetivo geral}
 
-\begin{itemize}
-	\item Levantar os requisitos funcionais e não funcionais junto a porteiros, moradores e síndicos.
-	\item Modelar o domínio com DDD, definindo contextos delimitados, entidades, \textit{Value Objects}, agregados e eventos de domínio.
-	\item Implementar o processamento das imagens, com leitura de QR Codes e códigos de barras e OCR, incluindo a validação por nível de confiança.
-	\item Integrar o envio de notificações por meio da WhatsApp API ou aplicativo do condomínio já existente.
-	\item Desenvolver os \textit{endpoints} para o gerenciamento das encomendas e disponibilizar \textit{webhooks} para integração com aplicações condominiais.
-	\item Avaliar a solução por meio de métricas de desempenho, precisão e confiabilidade.
-\end{itemize}
+% Desenvolver uma API REST que automatize o recebimento de encomendas em condomínios, extraindo os dados das etiquetas por leitura de QR Code, código de barras e OCR, notificando os moradores via WhatsApp e adotando uma arquitetura baseada em DDD.
 
-\section{Justificativa}
+% \subsection{Objetivos específicos}
 
-O trabalho visa aplicar DDD em um domínio real e reúne visão computacional, APIs de mensageria e arquitetura de software. De forma prática, a automação busca reduzir o tempo de registro de encomendas, com o objetivo de diminuir erros de digitação, melhorar a comunicação com os moradores e reduzir ocorrências de extravio. Por ser uma API, a solução pode ser incorporada a aplicativos condominiais já existentes, o que evita o desenvolvimento de módulos nesses sistemas e facilita a integração com o WhatsApp.
+% \begin{itemize}
+% 	\item Levantar os requisitos funcionais e não funcionais junto a porteiros, moradores e síndicos.
+% 	\item Modelar o domínio com DDD, definindo contextos delimitados, entidades, \textit{Value Objects}, agregados e eventos de domínio.
+% 	\item Implementar o processamento das imagens, com leitura de QR Codes e códigos de barras e OCR, incluindo a validação por nível de confiança.
+% 	\item Integrar o envio de notificações por meio da WhatsApp API ou aplicativo do condomínio já existente.
+% 	\item Desenvolver os \textit{endpoints} para o gerenciamento das encomendas e disponibilizar \textit{webhooks} para integração com aplicações condominiais.
+% 	\item Avaliar a solução por meio de métricas de desempenho, precisão e confiabilidade.
+% \end{itemize}
+
+% \section{Justificativa}
+
+% O trabalho visa aplicar DDD em um domínio real e reúne visão computacional, APIs de mensageria e arquitetura de software. De forma prática, a automação busca reduzir o tempo de registro de encomendas, com o objetivo de diminuir erros de digitação, melhorar a comunicação com os moradores e reduzir ocorrências de extravio. Por ser uma API, a solução pode ser incorporada a aplicativos condominiais já existentes, o que evita o desenvolvimento de módulos nesses sistemas e facilita a integração com o WhatsApp.
 
 \section{Escopo}
 
@@ -83,6 +85,6 @@ Nesta seção, serão apresentados os requisitos funcionais e não funcionais do
 \end{quadro}
 
 
-\section{Arquitetura proposta}
+% \section{Arquitetura proposta}
 
-Escrver sobre a arquitetura
+% Escrver sobre a arquitetura
