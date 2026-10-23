@@ -16,15 +16,15 @@ O \LaTeX{} é o sistema de confecção de documentos, utilizado em trabalhos aca
 
 \subsection{Git e GitHub}
 
-O Git é o sistema de controle de versão \cite{git2026} e será utilizado para registrar a evolução do código e da documentação. O GitHub hospeda o repositório do projeto e oferece recursos de rastreamento de tarefas (\textit{issues}), revisão de alterações e integração contínua \cite{github2026}. Esses recursos permitem manter a rastreabilidade das decisões e das entregas, para a condução de um trabalho de forma individual é importante, servirá como registro histórico do processo de desenvolvimento \cite{scrumsolo2016}.
+O Git é o sistema de controle de versão \cite{git2026} e será utilizado para registrar a evolução do código e da documentação. O GitHub hospeda o repositório do projeto e oferece recursos de rastreamento de tarefas (\textit{issues}), revisão de alterações e integração contínua \cite{github2026}. Esses recursos permitem manter a rastreabilidade das decisões e das entregas, que importante para a condução de um trabalho de forma individual é importante, além de servir como registro histórico do processo de desenvolvimento \cite{scrumsolo2016}.
 
 \subsection{Visual Studio Code}
 
-O editor de código Visual Studio Code mantido pela Microsoft, muito utilizado para desenvolvimento de software, fornece suporte a diversas linguagens de programação, integração com sistemas de controle de versão, como é integrado com GitHub, e extensões para \LaTeX{}. Ele será utilizado para facilitar a edição, a organização e o versionamento do projeto.
+O editor de código Visual Studio Code mantido pela Microsoft, fornece suporte a diversas linguagens de programação, integração com sistemas de controle de versão, como é integrado com GitHub, e extensões para \LaTeX{}. Ele será utilizado para facilitar a edição, a organização e o versionamento do projeto.
 
 \subsection{Mermaid}
 
-Mermaid será utilizado para apoiar a criação de diagramas e gráficos. A fim de permitir que os diagramas sejam versionados junto com o código e a documentação, facilitando a manutenção e a atualização das figuras ao longo do desenvolvimento do projeto.
+Mermaid será utilizado para apoiar a criação de diagramas e gráficos. Essa ferramenta permite que os diagramas sejam versionados junto com o código e a documentação, facilitando a manutenção e a atualização das figuras ao longo do desenvolvimento do projeto.
 
 \section{Ferramentas de Desenvolvimento}
 \label{sec:ferramentas-desenvolvimento}
@@ -47,7 +47,7 @@ O FastAPI é um \textit{framework} para construção de APIs REST em Python, bas
 
 \subsection{PostgreSQL}
 
-O PostgreSQL é um sistema gerenciador de banco de dados relacional de código aberto, reconhecido por sua robustez, conformidade com o padrão \textit{Structured Query Language} (SQL) e suporte a transações \cite{postgresql2026}. Será utilizado para persistir encomendas, moradores, unidades, notificações e o histórico de eventos, atendendo aos requisitos de rastreabilidade e auditoria.
+O PostgreSQL é um sistema gerenciador de banco de dados relacional de código aberto, reconhecido por sua robustez, conformidade com o padrão \textit{Structured Query Language} (SQL) e suporte a transações \cite{postgresql2026}. Será utilizado para persistir em tabelas de banco de dados as informações sobre encomendas, moradores, unidades, notificações e o histórico de eventos, atendendo aos requisitos de rastreabilidade e auditoria.
 
 % \subsection{SQLAlchemy e Alembic}
 
@@ -55,7 +55,7 @@ O PostgreSQL é um sistema gerenciador de banco de dados relacional de código a
 
 \subsection{OpenCV}
 
-O OpenCV é uma biblioteca de código aberto de visão computacional, com interface para Python \cite{opencv2026}. Utilizada no processamento de imagens, também é empregada em operações de pré-processamento como redução de ruído, binarização, correção de orientação e conversão para tons de cinza. Para melhorar a qualidade da imagem antes da leitura de códigos e do OCR.
+O OpenCV é uma biblioteca de código aberto de visão computacional, com interface para Python \cite{opencv2026}. Utilizada no processamento de imagens, também é empregada em operações de pré-processamento como redução de ruído, binarização, correção de orientação e conversão para tons de cinza. Operações comumente empregadas para melhorar a qualidade da imagem antes da leitura de códigos e do OCR.
 
 % \subsection{Leitura de QR Code e código de barras}
 
@@ -63,7 +63,7 @@ O OpenCV é uma biblioteca de código aberto de visão computacional, com interf
 
 \subsection{Tesseract OCR}
 
-O Tesseract é um mecanismo de OCR de código aberto, capaz de reconhecer texto em diversos idiomas \cite{tesseract2026}. Será usado no Python para extrair os dados da etiqueta como: destinatário, remetente, unidade e código de rastreamento das etiquetas. Ele será usado por meio de uma interface do domínio, assim o Tesseract pode ser substituído por um serviço de OCR em nuvem, um serviço de Inteligência Artificial, sem impacto nas regras de negócio.
+O Tesseract é um mecanismo de OCR de código aberto, capaz de reconhecer texto em diversos idiomas \cite{tesseract2026}. Será usado com o Python para extrair os dados da etiqueta como: destinatário, remetente, unidade e código de rastreamento das etiquetas. Ele será usado por meio de uma interface do domínio, assim o Tesseract pode ser substituído por um serviço de OCR em nuvem, um serviço de Inteligência Artificial, sem impacto nas regras de negócio.
 
 % \subsection{WhatsApp Business Platform}
 
@@ -79,7 +79,7 @@ O Tesseract é um mecanismo de OCR de código aberto, capaz de reconhecer texto 
 
 \subsection{Docker e Docker Compose}
 
-O Docker é uma plataforma de contêinerização que empacota a aplicação e suas dependências em contêineres isolados, garantindo comportamento consistente entre ambientes \cite{docker2026}. O Docker Compose orquestra múltiplos serviços, como a API e o banco de dados PostgreSQL, a partir de um arquivo de configurações.
+O Docker é uma plataforma que empacota a aplicação e suas dependências em contêineres isolados, garantindo comportamento consistente entre ambientes \cite{docker2026}. O Docker Compose orquestra múltiplos serviços, como a API e o banco de dados PostgreSQL, a partir de um arquivo de configurações.
 
 \subsection{Postman}
 
@@ -88,32 +88,34 @@ O Postman, ou ferramenta equivalente de cliente HTTP, é usado para a exploraç�
 \section{Resumo do Capítulo}
 \label{sec:resumo-suporte}
 
-O Quadro \ref{quad:ferramentas} resume as ferramentas adotadas, sua finalidade e a camada da arquitetura em que atuam.
+O Quadro \ref{quad:ferramentas} resume as ferramentas adotadas, sua finalidade, a camada da arquitetura em que atuam e a versão adotada.
 
 \begin{quadro}[htbp]
 	\centering
 	\caption{Ferramentas utilizadas no desenvolvimento da RecebeAPI.}
 	\label{quad:ferramentas}
 	\small
-	\begin{tabular}{|p{3.6cm}|p{7.2cm}|p{2.6cm}|}
+	\begin{tabular}{|p{3.2cm}|p{5.8cm}|p{2.2cm}|p{2.2cm}|}
 		\hline
-		\textbf{Ferramenta} & \textbf{Finalidade} & \textbf{Camada} \\ \hline
-		LaTeX & Redação do documento em \LaTeX{} & Apoio \\ \hline
-		Git e GitHub & Versionamento e hospedagem do código & Apoio \\ \hline
-		Visual Studio Code & Edição de código e integração com Git & Apoio \\ \hline
-		Mermaid & Diagramas versionados & Apoio \\ \hline
-		Python & Linguagem de implementação & Todas \\ \hline
-		FastAPI e OpenAPI & API REST e documentação dos \textit{endpoints} & Interface \\ \hline
-		% Pydantic & Validação dos contratos de entrada e saída & Interface \\ \hline
-		PostgreSQL & Persistência de encomendas e histórico de eventos & Infraestrutura \\ \hline
-		% SQLAlchemy e Alembic & Mapeamento objeto-relacional e migrações & Infraestrutura \\ \hline
-		OpenCV & Pré-processamento das imagens das etiquetas & Infraestrutura \\ \hline
-		% \texttt{pyzbar} ou \texttt{zxing-cpp} & Leitura de QR Code e código de barras & Infraestrutura \\ \hline
-		Tesseract OCR & Extração de texto & Infraestrutura \\ \hline
-		% WhatsApp (API oficial ou provedor) & Notificação do morador & Infraestrutura \\ \hline
-		% Pytest e HTTPX & Testes de domínio, casos de uso e \textit{endpoints} & Qualidade \\ \hline
-		% Ruff e \texttt{mypy}/\texttt{pyright} & Padronização de código e verificação de tipos & Qualidade \\ \hline
-		Docker e Docker Compose & Ambiente reproduzível de desenvolvimento e testes & Ambiente \\ \hline
-		Postman & Testes manuais e demonstração da API & Qualidade \\ \hline
+		\textbf{Ferramenta} & \textbf{Finalidade} & \textbf{Camada} & \textbf{Versão} \\ \hline
+		\href{https://www.latex-project.org/}{LaTeX} & Redação do documento em \LaTeX{} & Apoio & 2023 \\ \hline
+		\href{https://git-scm.com/}{Git} & Versionamento do código & Apoio & Git 2.53 \\ \hline
+		\href{https://github.com/}{GitHub} & Hospedagem do código & Apoio & - \\ \hline
+		\href{https://code.visualstudio.com/}{Visual Studio Code} & Edição de código e integração com Git & Apoio & 1.105 \\ \hline
+		\href{https://mermaid.js.org/}{Mermaid} & Diagramas versionados & Apoio & 11 \\ \hline
+		\href{https://www.python.org/}{Python} & Linguagem de implementação & Todas & 3.12 \\ \hline
+		\href{https://fastapi.tiangolo.com/}{FastAPI} & API REST & Interface & FastAPI \\ \hline
+		\href{https://spec.openapis.org/oas/v3.1.0}{OpenAPI}\footnote{\url{https://spec.openapis.org/oas/v3.1.0}} & Especificação da API & Interface & 3.1 \\ \hline
+		% \href{https://pydantic-docs.helpmanual.io/}{Pydantic}\footnote{\url{https://pydantic-docs.helpmanual.io/}} & Validação dos contratos de entrada e saída & Interface & 2.10 \\ \hline
+		\href{https://www.postgresql.org/}{PostgreSQL} & Persistência de encomendas e histórico de eventos & Infraestrutura & 16 \\ \hline
+		% \href{https://www.sqlalchemy.org/}{SQLAlchemy} e \href{https://alembic.sqlalchemy.org/}{Alembic}\footnote{\url{https://www.sqlalchemy.org/}, \url{https://alembic.sqlalchemy.org/}} & Mapeamento objeto-relacional e migrações & Infraestrutura \\ \hline
+		\href{https://opencv.org/}{OpenCV} & Pré-processamento das imagens das etiquetas & Infraestrutura & 4.10 \\ \hline
+		% \href{https://pypi.org/project/pyzbar/}{pyzbar} ou \href{https://github.com/zxing-cpp/zxing-cpp}{zxing-cpp}\footnote{\url{https://pypi.org/project/pyzbar/}, \url{https://github.com/zxing-cpp/zxing-cpp}} & Leitura de QR Code e código de barras & Infraestrutura \\ \hline
+		\href{https://github.com/tesseract-ocr/tesseract}{Tesseract OCR} & Extração de texto & Infraestrutura & 5.3 \\ \hline
+		% \href{https://www.whatsapp.com/business/api}{WhatsApp (API oficial ou provedor)}\footnote{\url{https://www.whatsapp.com/business/api}} & Notificação do morador & Infraestrutura \\ \hline
+		% \href{https://docs.pytest.org/}{Pytest} e \href{https://www.python-httpx.org/}{HTTPX}\footnote{\url{https://docs.pytest.org/}, \url{https://www.python-httpx.org/}} & Testes de domínio, casos de uso e \textit{endpoints} & Qualidade \\ \hline
+		% \href{https://github.com/charliermarsh/ruff}{Ruff} e \href{https://mypy.readthedocs.io/}{mypy}/\href{https://github.com/microsoft/pyright}{pyright}\footnote{\url{https://github.com/charliermarsh/ruff}, \url{https://mypy.readthedocs.io/}, \url{https://github.com/microsoft/pyright}} & Padronização de código e verificação de tipos & Qualidade \\ \hline
+		\href{https://www.docker.com/}{Docker}\href{https://docs.docker.com/compose/}{Docker Compose} & Ambiente reproduzível de desenvolvimento e testes & Ambiente & Docker 27; Compose 2 \\ \hline
+		\href{https://www.postman.com/}{Postman}\footnote{Disponível em: \url{https://www.postman.com/}. Acesso em: 23 out. 2026.} & Testes manuais e demonstração da API & Qualidade & 11 \\ \hline
 	\end{tabular}
 \end{quadro}
