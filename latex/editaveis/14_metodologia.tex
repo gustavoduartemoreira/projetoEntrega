@@ -28,13 +28,31 @@ No RecebeAPI, os perfis e objetivos estarão relacionados aos atores do fluxo, c
 
 Os cartões conterão uma descrição, tarefas necessárias, prioridade, critérios de aceitação e uma estimativa de tempo para auxiliar o planejamento. Para incorporar, de forma enxuta, práticas de acompanhamento individual associadas ao PSP, o tempo efetivamente empregado e os resultados da validação — como testes executados, defeitos ou impedimentos identificados — serão registrados junto às atividades. No início de cada ciclo semanal será definido um conjunto de atividades com base nas prioridades e dependências do projeto. Ao final, a revisão individual considerará o que foi concluído, o que permanece em andamento, as diferenças entre o tempo estimado e o realizado e os impedimentos encontrados; essas informações poderão orientar estimativas e prioridades dos ciclos seguintes.
 
+\section{Definição do produto com Lean Inception}
+\label{sec:lean-inception}
+
+A definição do produto seguiu o \textit{Lean Inception}, um \textit{workshop} que combina \textit{Design Thinking} e \textit{Lean Startup} para alinhar a visão do produto e chegar a um \textit{Minimum Viable Product} (MVP) \cite{caroli2018}. Com a realização do trabalho de forma individual, as atividades foram adaptadas: em vez de oficinas com equipe, as atividades foram realizadas individualmente com o auxílio de ferramentas de inteligência artificial para gerar as personas, criar as jornadas, definir funcionalidades e sequenciador, e elaborar o \textit{canvas} do MVP, com base no problema descrito no Capítulo~\ref{cap:proposta}.
+
+As atividades produziram:
+
+\begin{itemize}
+	\item \textbf{Visão do produto e fronteiras:} o que a API é, o que não é, o que faz e o que não faz.
+	\item \textbf{Personas e jornadas:} desenvolvedor, porteiro, morador e síndico, com a jornada do porteiro como foco.
+	\item \textbf{Funcionalidades e sequenciador:} catálogo de funcionalidades, classificadas por valor e esforço, que definiu o que entra no MVP.
+	\item \textbf{Canvas do MVP:} proposta de valor, hipóteses e escopo mínimo.
+	\item \textbf{Métricas e riscos:} medidas de qualidade da leitura e riscos como a baixa qualidade da foto comprimida pelo WhatsApp.
+\end{itemize}
+
+A principal decisão do Lean Inception foi reduzir o esforço para quem registra a encomenda. O porteiro deve apenas enviar a foto e, no máximo, dar uma confirmação curta. Para isso, a foto pode chegar por três canais: pelo WhatsApp, por uma PWA ou por um aplicativo de condomínio existente, que consome a API com uma única chamada. 
+% Os requisitos do Capítulo~\ref{cap:proposta} derivam dessas decisões, e a rastreabilidade entre requisitos e funcionalidades está no Apêndice~\ref{ap:rastreabilidade}.
+
 \section{Etapas da pesquisa e do desenvolvimento}
 
 As atividades do trabalho serão organizadas nas etapas a seguir para favorecer o planejamento e o acompanhamento no GitHub Projects. As etapas podem ser realizadas ao mesmo tempo, e poderão ser retomadas ou ajustadas conforme as necessidades identificadas durante a pesquisa e o desenvolvimento. A implementação e a avaliação também poderão gerar novas questões e motivar revisões nas etapas anteriores.
 
 \begin{enumerate}
 	\item \textbf{Pesquisa bibliográfica:} estudo de visão computacional, leitura de QR Codes e códigos de barras, OCR, APIs REST, integração de sistemas, DDD, engenharia de software e testes. A revisão poderá ser aprofundada ao longo do trabalho, conforme questões surjam nas demais atividades.
-	\item \textbf{Levantamento e organização dos requisitos:} identificação e consolidação dos requisitos funcionais e não funcionais, das regras de negócio e dos limites do produto, considerando os documentos de planejamento do RecebeAPI. Os requisitos poderão ser revistos à medida que a pesquisa e a modelagem avancem.
+	\item \textbf{Levantamento e organização dos requisitos:} identificação e consolidação dos requisitos funcionais e não funcionais, das regras de negócio e dos limites do produto, tendo como entrada o Lean Inception (Seção~\ref{sec:lean-inception}) e os documentos de planejamento do RecebeAPI. Os requisitos poderão ser revistos à medida que a pesquisa e a modelagem avancem.
 	\item \textbf{Modelagem da solução:} elaboração e atualização do fluxo de recebimento, dos contextos delimitados, das entidades, dos objetos de valor, dos eventos e dos contratos necessários às integrações, em articulação com o levantamento de requisitos.
 	\item \textbf{Implementação incremental:} construção dos componentes da API e integração progressiva da leitura de códigos, do OCR, da persistência e das notificações, priorizando o fluxo essencial de registro e retirada. A implementação poderá ocorrer em incrementos, com retorno à modelagem e aos requisitos quando necessário.
 	\item \textbf{Verificação e avaliação:} execução dos testes e coleta de medidas do processamento de imagens e do fluxo de notificação. Os resultados serão analisados em relação aos critérios e às metas definidos e poderão orientar ajustes nas etapas de implementação, modelagem ou requisitos.
@@ -43,7 +61,7 @@ As atividades do trabalho serão organizadas nas etapas a seguir para favorecer 
 
 \section{Políticas de desenvolvimento e versionamento}
 
-O código-fonte e os artefatos do projeto serão versionados utilizando Git em \href{https://github.com/gustavoduartemoreira/projetoEntrega}{repositório do GitHub}\footnote{\url{https://github.com/gustavoduartemoreira/projetoEntrega}}  destinado ao trabalho. O \href{https://github.com/users/gustavoduartemoreira/projects/2/views/1}{GitHub Projects}\footnote{\url{https://github.com/users/gustavoduartemoreira/projects/2/views/1}} será utilizado para controlar o projeto: os cartões do quadro Kanban organizarão as atividades, enquanto \textit{issues} poderão registrar descrições, tarefas e critérios de aceitação mais detalhados. As alterações serão registradas em \textit{commits}; quando associada a uma \textit{issue}, a mensagem do commit fará referência ao identificador correspondente.
+O código-fonte e os artefatos do projeto serão versionados utilizando Git em \href{https://github.com/gustavoduartemoreira/projetoEntrega}{repositório do GitHub}\footnote{Disponível em: \url{https://github.com/gustavoduartemoreira/projetoEntrega}}  destinado ao trabalho. O \href{https://github.com/users/gustavoduartemoreira/projects/2/views/1}{GitHub Projects}\footnote{Disponível em: \url{https://github.com/users/gustavoduartemoreira/projects/2/views/1}} será utilizado para controlar o projeto: os cartões do quadro Kanban organizarão as atividades, enquanto \textit{issues} poderão registrar descrições, tarefas e critérios de aceitação mais detalhados. As alterações serão registradas em \textit{commits}; quando associada a uma \textit{issue}, a mensagem do commit fará referência ao identificador correspondente.
 
 O desenvolvimento deverá ser realizado em ramos (\textit{branches}) separados por funcionalidade, mantendo-se o ramo principal (\textit{main}) como referência para versões estáveis. As alterações serão incorporadas à ele após revisão e validação da atividade, por meio de \textit{pull request}. Com o desenvolvimento individual, o fluxo de trabalho não prevê revisão por outro desenvolvedor, a validação será apoiada por testes, inspeção de mudanças e verificação dos critérios de aceitação.
 

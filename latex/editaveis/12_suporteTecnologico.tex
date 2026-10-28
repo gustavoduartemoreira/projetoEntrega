@@ -77,6 +77,10 @@ O Tesseract é um mecanismo de OCR de código aberto, capaz de reconhecer texto 
 
 % O Ruff é um \textit{linter} e formatador de código Python \cite{ruff2026}, utilizado para padronizar o estilo e detectar problemas comuns. Complementarmente, uma ferramenta de verificação estática de tipos, como \texttt{mypy} ou \texttt{pyright}, valida as anotações de tipo, o que reforça a consistência do modelo de domínio.
 
+\subsection{PWA \textit{Progressive Web App}}
+
+A entrada de fotos pela web será feita por uma \textit{Progressive Web App} (PWA), uma aplicação web que pode ser instalada na tela inicial do celular e acessa recursos do aparelho, como a câmera, sem passar por uma loja de aplicativos \cite{mdnpwa2026}. Ela pode ser desenvolvida utilizando \textit{HyperText Markup Language} (HTML) e outras ferramentas \textit{web}, usando a captura de mídia do navegador. A PWA permite ao porteiro enviar a foto sem instalar nada, serve como canal de aquisição de imagens para o sistema.
+
 \subsection{Docker e Docker Compose}
 
 O Docker é uma plataforma que empacota a aplicação e suas dependências em contêineres isolados, garantindo comportamento consistente entre ambientes \cite{docker2026}. O Docker Compose orquestra múltiplos serviços, como a API e o banco de dados PostgreSQL, a partir de um arquivo de configurações.
@@ -92,30 +96,33 @@ O Quadro \ref{quad:ferramentas} resume as ferramentas adotadas, sua finalidade, 
 
 \begin{quadro}[htbp]
 	\centering
+	\begin{minipage}{1.0\textwidth} % Ajuste a largura conforme necessário
 	\caption{Ferramentas utilizadas no desenvolvimento da RecebeAPI.}
 	\label{quad:ferramentas}
 	\small
 	\begin{tabular}{|p{3.2cm}|p{5.8cm}|p{2.2cm}|p{2.2cm}|}
 		\hline
 		\textbf{Ferramenta} & \textbf{Finalidade} & \textbf{Camada} & \textbf{Versão} \\ \hline
-		\href{https://www.latex-project.org/}{LaTeX} & Redação do documento em \LaTeX{} & Apoio & 2023 \\ \hline
-		\href{https://git-scm.com/}{Git} & Versionamento do código & Apoio & Git 2.53 \\ \hline
-		\href{https://github.com/}{GitHub} & Hospedagem do código & Apoio & - \\ \hline
-		\href{https://code.visualstudio.com/}{Visual Studio Code} & Edição de código e integração com Git & Apoio & 1.105 \\ \hline
-		\href{https://mermaid.js.org/}{Mermaid} & Diagramas versionados & Apoio & 11 \\ \hline
-		\href{https://www.python.org/}{Python} & Linguagem de implementação & Todas & 3.12 \\ \hline
-		\href{https://fastapi.tiangolo.com/}{FastAPI} & API REST & Interface & FastAPI \\ \hline
-		\href{https://spec.openapis.org/oas/v3.1.0}{OpenAPI}\footnote{\url{https://spec.openapis.org/oas/v3.1.0}} & Especificação da API & Interface & 3.1 \\ \hline
+		\href{https://www.latex-project.org/}{LaTeX}\footnote{Disponível em: \url{https://www.latex-project.org/}. Acesso em: 23 out. 2026.} & Redação do documento em \LaTeX{} & Apoio & 2023 \\ \hline
+		\href{https://git-scm.com/}{Git}\footnote{Disponível em: \url{https://git-scm.com/}. Acesso em: 23 out. 2026.} & Versionamento do código & Apoio & Git 2.53 \\ \hline
+		\href{https://github.com/}{GitHub}\footnote{Disponível em: \url{https://github.com/}. Acesso em: 23 out. 2026.} & Hospedagem do código & Apoio & - \\ \hline
+		\href{https://code.visualstudio.com/}{Visual Studio Code}\footnote{Disponível em: \url{https://code.visualstudio.com/}. Acesso em: 23 out. 2026.} & Edição de código e integração com Git & Apoio & 1.105 \\ \hline
+		\href{https://mermaid.js.org/}{Mermaid}\footnote{Disponível em: \url{https://mermaid.js.org/}. Acesso em: 23 out. 2026.} & Diagramas versionados & Apoio & 11 \\ \hline
+		\href{https://www.python.org/}{Python}\footnote{Disponível em: \url{https://www.python.org/}. Acesso em: 23 out. 2026.} & Linguagem de implementação & Todas & 3.12 \\ \hline
+		\href{https://fastapi.tiangolo.com/}{FastAPI}\footnote{Disponível em: \url{https://fastapi.tiangolo.com/}. Acesso em: 23 out. 2026.} & API REST & Interface & FastAPI \\ \hline
+		\href{https://spec.openapis.org/oas/v3.1.0}{OpenAPI}\footnote{Disponível em: \url{https://spec.openapis.org/oas/v3.1.0}. Acesso em: 23 out. 2026.} & Especificação da API & Interface & 3.1 \\ \hline
 		% \href{https://pydantic-docs.helpmanual.io/}{Pydantic}\footnote{\url{https://pydantic-docs.helpmanual.io/}} & Validação dos contratos de entrada e saída & Interface & 2.10 \\ \hline
-		\href{https://www.postgresql.org/}{PostgreSQL} & Persistência de encomendas e histórico de eventos & Infraestrutura & 16 \\ \hline
+		\href{https://www.postgresql.org/}{PostgreSQL}\footnote{Disponível em: \url{https://www.postgresql.org/}. Acesso em: 23 out. 2026.} & Persistência de encomendas e histórico de eventos & Infraestrutura & 16 \\ \hline
 		% \href{https://www.sqlalchemy.org/}{SQLAlchemy} e \href{https://alembic.sqlalchemy.org/}{Alembic}\footnote{\url{https://www.sqlalchemy.org/}, \url{https://alembic.sqlalchemy.org/}} & Mapeamento objeto-relacional e migrações & Infraestrutura \\ \hline
-		\href{https://opencv.org/}{OpenCV} & Pré-processamento das imagens das etiquetas & Infraestrutura & 4.10 \\ \hline
+		\href{https://opencv.org/}{OpenCV}\footnote{Disponível em: \url{https://opencv.org/}. Acesso em: 23 out. 2026.} & Pré-processamento das imagens das etiquetas & Infraestrutura & 4.10 \\ \hline
 		% \href{https://pypi.org/project/pyzbar/}{pyzbar} ou \href{https://github.com/zxing-cpp/zxing-cpp}{zxing-cpp}\footnote{\url{https://pypi.org/project/pyzbar/}, \url{https://github.com/zxing-cpp/zxing-cpp}} & Leitura de QR Code e código de barras & Infraestrutura \\ \hline
-		\href{https://github.com/tesseract-ocr/tesseract}{Tesseract OCR} & Extração de texto & Infraestrutura & 5.3 \\ \hline
+		\href{https://github.com/tesseract-ocr/tesseract}{Tesseract OCR}\footnote{Disponível em: \url{https://github.com/tesseract-ocr/tesseract}. Acesso em: 23 out. 2026.} & Extração de texto & Infraestrutura & 5.3 \\ \hline
+		\href{https://developer.mozilla.org/pt-BR/docs/Web/Progressive_web_apps}{PWA}\footnote{Disponível em: \url{https://developer.mozilla.org/pt-BR/docs/Web/Progressive_web_apps}. Acesso em: 23 out. 2026.} & Cliente web de referência com captura pela câmera & Interface & HTML5 \\ \hline
 		% \href{https://www.whatsapp.com/business/api}{WhatsApp (API oficial ou provedor)}\footnote{\url{https://www.whatsapp.com/business/api}} & Notificação do morador & Infraestrutura \\ \hline
 		% \href{https://docs.pytest.org/}{Pytest} e \href{https://www.python-httpx.org/}{HTTPX}\footnote{\url{https://docs.pytest.org/}, \url{https://www.python-httpx.org/}} & Testes de domínio, casos de uso e \textit{endpoints} & Qualidade \\ \hline
 		% \href{https://github.com/charliermarsh/ruff}{Ruff} e \href{https://mypy.readthedocs.io/}{mypy}/\href{https://github.com/microsoft/pyright}{pyright}\footnote{\url{https://github.com/charliermarsh/ruff}, \url{https://mypy.readthedocs.io/}, \url{https://github.com/microsoft/pyright}} & Padronização de código e verificação de tipos & Qualidade \\ \hline
-		\href{https://www.docker.com/}{Docker}\href{https://docs.docker.com/compose/}{Docker Compose} & Ambiente reproduzível de desenvolvimento e testes & Ambiente & Docker 27; Compose 2 \\ \hline
+		\href{https://www.docker.com/}{Docker}\footnote{Disponível em: \url{https://www.docker.com/}. Acesso em: 23 out. 2026.}\href{https://docs.docker.com/compose/}{Docker Compose}\footnote{Disponível em: \url{https://docs.docker.com/compose/}. Acesso em: 23 out. 2026.} & Ambiente reproduzível de desenvolvimento e testes & Ambiente & Docker 27; Compose 2 \\ \hline
 		\href{https://www.postman.com/}{Postman}\footnote{Disponível em: \url{https://www.postman.com/}. Acesso em: 23 out. 2026.} & Testes manuais e demonstração da API & Qualidade & 11 \\ \hline
 	\end{tabular}
+	\end{minipage}
 \end{quadro}
