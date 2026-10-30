@@ -1,6 +1,61 @@
 \chapter{Referencial Teórico e Trabalhos Relacionados}
-\section{Fundamentação Teórica}
-% A base conceitual necessária para entender a sua solução.
 
-% \section{Trabalhos Relacionados}
-% Citação de referências práticas e modelos preditivos já existentes.
+\section{Fundamentação Teórica}
+
+Este capítulo apresenta os conceitos que sustentam o RecebeAPI, uma API para apoiar o recebimento e o acompanhamento de encomendas em condomínios. O fluxo compreende a captura de uma imagem, a identificação de informações por códigos e OCR, a validação dos dados, o registro da encomenda e a comunicação com o morador ou com sistemas integradores. Para fundamentar essa proposta, são discutidos visão computacional, leitura de códigos, reconhecimento óptico de caracteres, integração por APIs, segurança e modelagem do domínio.
+
+\subsection{Contexto do recebimento de encomendas}
+
+O recebimento de uma encomenda na portaria é uma etapa de transferência de responsabilidade: o pacote precisa ser associado a um destinatário, guardado em local conhecido e comunicado ao morador até sua retirada. Quando o processo depende de leitura e registro manuais, podem ocorrer erros de transcrição, atrasos e dificuldade para consultar o histórico. O RecebeAPI concentra-se nessa etapa do processo, sem pretender substituir sistemas completos de gestão condominial ou tratar das etapas de transporte anteriores à chegada ao condomínio.
+
+Do ponto de vista do sistema, esse processo pode ser representado pelo ciclo de vida da encomenda: recebimento, identificação, registro, notificação e retirada. Separar essas etapas permite definir regras e manter o histórico mesmo quando uma integração externa, como um serviço de mensagens, estiver indisponível. A automação da leitura deve, portanto, apoiar o trabalho da portaria sem eliminar a possibilidade de revisão humana.
+
+\subsection{Visão computacional e aquisição de imagens}
+
+Visão computacional é a área que desenvolve métodos para obter informações a partir de imagens. No contexto deste trabalho, a entrada é uma fotografia da etiqueta capturada por um celular ou enviada por um sistema integrador. A imagem pode variar em iluminação, foco, resolução, perspectiva e orientação, condições que interferem na localização e no reconhecimento dos elementos impressos \cite{szeliski2022}.
+
+O pré-processamento reúne operações aplicadas à imagem antes de sua análise. Conversão para tons de cinza, ajuste de contraste, redução de ruído e correção de inclinação são exemplos de técnicas que podem facilitar a leitura de texto e códigos. A escolha das operações depende das características das imagens e deve ser avaliada com dados representativos: o pré-processamento pode melhorar a legibilidade, mas não recupera informações que não foram capturadas ou estão encobertas \cite{gonzalez2018}.
+
+\subsection{Códigos de barras e QR Codes}
+
+Códigos de barras representam dados em padrões gráficos decodificados por leitores específicos. Os códigos lineares organizam a informação em uma dimensão; os códigos bidimensionais, como o QR Code, distribuem módulos em uma matriz e podem representar dados em duas dimensões. A especificação ISO/IEC 18004 define a simbologia QR Code e suas características \cite{iso18004}.
+
+A leitura de um código pode fornecer um identificador estruturado sem exigir o reconhecimento de cada caractere impresso. Entretanto, sua presença não garante que o conteúdo identifique o destinatário ou a unidade: o dado codificado precisa ser interpretado e validado de acordo com o contexto do sistema. No RecebeAPI, códigos legíveis podem ser priorizados como fonte de identificadores, enquanto o texto da etiqueta e a confirmação do porteiro apoiam a validação. Danos, baixa resolução, reflexos ou enquadramento inadequado também podem impedir a decodificação.
+
+\subsection{Reconhecimento óptico de caracteres}
+
+O reconhecimento óptico de caracteres, ou \textit{Optical Character Recognition} (OCR), converte caracteres presentes em uma imagem em texto digital. Em linhas gerais, o processo envolve preparar a imagem, localizar regiões de texto, reconhecer os caracteres e produzir uma saída textual. O Tesseract é um mecanismo de OCR de código aberto cujo funcionamento foi descrito por Smith \cite{smith2007}.
+
+Em etiquetas de encomendas, o OCR pode auxiliar na extração de nomes, códigos de rastreamento e outros dados impressos. A variedade de layouts, fontes e qualidades de imagem pode produzir erros de reconhecimento; por isso, o texto extraído não deve ser tratado como dado confirmado sem validação. Berg, So e Seo estudam a aplicação de OCR com Tesseract à gestão logística, aproximando-se do uso de reconhecimento textual em um processo relacionado à logística \cite{berg2019}.
+
+Um valor de confiança fornecido por um mecanismo de OCR é um indicador associado ao reconhecimento, não necessariamente uma probabilidade calibrada de acerto. Para reduzir registros incorretos, os dados extraídos devem passar por validações de formato e consistência. Quando houver baixa confiança, divergência entre OCR e código ou imagem ilegível, o fluxo proposto deve solicitar correção ou confirmação manual. A definição dos limiares e a avaliação da qualidade da leitura pertencem à etapa experimental do trabalho e devem usar imagens representativas das condições de uso.
+
+\subsection{APIs REST e integração de sistemas}
+
+Uma API (\textit{Application Programming Interface}) estabelece um contrato para que sistemas troquem solicitações e respostas sem compartilhar detalhes internos de implementação. REST é um estilo arquitetural para sistemas distribuídos que organiza a interação em torno de recursos e de uma interface uniforme \cite{fielding2000}. Em uma API HTTP, recursos são identificados por URIs e operações utilizam métodos com semântica padronizada, como GET e POST \cite{rfc9110}.
+
+Uma restrição relevante do estilo REST é a comunicação sem estado de sessão: cada solicitação deve conter as informações necessárias para ser interpretada, sem depender de contexto de sessão mantido entre solicitações no servidor \cite{fielding2000}. Isso não impede que a aplicação persista encomendas e históricos. No RecebeAPI, essa separação possibilita que diferentes clientes — como uma PWA de referência, um aplicativo condominial existente ou um canal de mensagens — encaminhem a imagem ao mesmo fluxo de negócio.
+
+Além das respostas síncronas, \textit{webhooks} permitem comunicar eventos a sistemas integradores por meio de requisições HTTP enviadas a endereços previamente configurados. Eventos como registro ou retirada podem ser informados sem que o cliente consulte continuamente a API. Como a entrega pode falhar ou ser repetida, o tratamento de tentativas, a rastreabilidade e a prevenção de efeitos duplicados devem ser considerados na implementação.
+
+\subsection{Segurança e proteção de dados}
+
+APIs expõem operações e dados a clientes que podem estar fora do controle direto do sistema. Por isso, autenticação, autorização, validação de entradas, limitação de acesso e proteção dos canais de comunicação são aspectos relevantes ao projeto. A lista OWASP API Security Top 10 reúne riscos recorrentes de segurança em APIs e pode apoiar a identificação de controles a considerar durante o desenvolvimento \cite{owaspapi2023}. No RecebeAPI, o uso de API Keys para clientes integradores deve ser acompanhado de verificação de permissões e proteção das credenciais; a chave, por si só, não substitui controles de autorização.
+
+O processamento de etiquetas e a comunicação com moradores podem envolver dados pessoais, como nome, telefone, unidade residencial e imagens que identificam destinatários. A Lei Geral de Proteção de Dados Pessoais (LGPD) estabelece princípios para o tratamento desses dados, entre eles finalidade, adequação, necessidade, segurança e prevenção \cite{lgpd2018}. Aplicados ao contexto do trabalho, esses princípios orientam a limitação dos dados coletados e compartilhados ao necessário para registrar e entregar a encomenda, bem como a definição de controles de acesso, armazenamento e retenção.
+
+\subsection{Modelagem do domínio com DDD}
+
+\textit{Domain-Driven Design} (DDD) é uma abordagem de desenvolvimento que prioriza a compreensão do domínio do negócio e a colaboração entre especialistas e desenvolvedores. O modelo do software deve representar conceitos, regras e processos do problema, em vez de ser definido apenas pelas tecnologias adotadas \cite{evans2003}.
+
+A linguagem ubíqua é o vocabulário compartilhado entre participantes do projeto, documentação e código. Para este trabalho, termos como \textit{Encomenda}, \textit{Unidade}, \textit{Destinatário}, \textit{Local de armazenamento}, \textit{Notificação} e \textit{Retirada} devem manter significados consistentes. Esse vocabulário ajuda a expressar regras sem ambiguidades, como a condição para registrar uma encomenda ou impedir sua notificação após a retirada.
+
+No modelo tático do DDD, entidades possuem identidade própria e podem mudar ao longo do tempo; \textit{Encomenda} é um exemplo, pois mantém sua identidade durante as mudanças de estado. \textit{Value Objects} são definidos por seus valores e pelas regras de validade associadas, como um código de rastreamento ou uma unidade. Agregados agrupam objetos cujas invariantes precisam ser preservadas em conjunto, com uma raiz responsável por controlar as alterações relevantes \cite{evans2003}.
+
+Os contextos delimitados (\textit{Bounded Contexts}) definem fronteiras nas quais um modelo e seus termos possuem significado específico. Na proposta, o recebimento de encomendas constitui o domínio central; processamento de imagens, cadastro de moradores e notificações são responsabilidades relacionadas que podem ser isoladas por interfaces. Eventos de domínio, como encomenda registrada ou retirada, podem comunicar mudanças entre essas responsabilidades. Essa separação permite substituir mecanismos de OCR ou provedores de mensagens sem incorporar suas particularidades às regras centrais do negócio \cite{evans2003}.
+
+\section{Trabalhos Relacionados}
+
+Berg, So e Seo apresentam um estudo sobre a aplicação de OCR com Tesseract à gestão logística \cite{berg2019}. O trabalho é relacionado a esta pesquisa por empregar reconhecimento de texto em um contexto logístico. A proposta do RecebeAPI, contudo, concentra-se no registro da encomenda na portaria de condomínios e combina a leitura de códigos, o OCR, a validação humana e a integração com sistemas e canais de notificação.
+
+Essa relação delimita a contribuição pretendida: o OCR é tratado como uma etapa de um fluxo de negócio mais amplo, e não como solução isolada para extração de texto. O projeto também diferencia as fontes de informação — código, texto reconhecido e confirmação humana — e prevê o encaminhamento do resultado a clientes integradores por API. A comparação de desempenho com outras soluções ou com o estudo citado não é afirmada neste capítulo; deverá ser feita somente se os métodos, dados e métricas correspondentes forem identificados e reproduzidos de forma adequada.
