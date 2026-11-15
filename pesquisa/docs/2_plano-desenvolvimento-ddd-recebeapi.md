@@ -168,7 +168,7 @@ flowchart TD
 2. O local de armazenamento é obrigatório.
 3. Confiança de OCR inferior a 40% exige confirmação manual.
 4. Uma encomenda retirada não pode ser notificada novamente.
-5. Encomendas não retiradas em 48 horas geram lembrete.
+5. Encomendas não retiradas geram lembrete após 24 horas e expiram após 48 horas, conforme a configuração.
 6. O status só pode avançar; não pode retroceder.
 7. Múltiplas encomendas para a mesma unidade podem ser agrupadas.
 
@@ -259,9 +259,10 @@ interface OCREngine {
 
 ### Políticas
 
-- Confiança maior ou igual a 70%: aceitar automaticamente.
-- Confiança entre 40% e 69%: aceitar com confirmação manual.
-- Confiança inferior a 40%: exigir digitação manual.
+- Confiança inferior a 40%: exigir confirmação ou correção manual dos dados necessários.
+- Confiança maior ou igual a 40%: pode prosseguir sem confirmação se os dados forem suficientes, consistentes com as demais fontes e validados pelo cadastro.
+- Divergência relevante entre o código, o OCR e o cadastro exige confirmação independentemente do valor de confiança.
+- O indicador usado pelo domínio é normalizado para a escala de 0 a 100; a escala não representa probabilidade de acerto sem calibração.
 
 ## 3. Notificação — Supporting
 

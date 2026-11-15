@@ -2,60 +2,265 @@
 
 \section{Fundamentação Teórica}
 
-Este capítulo apresenta os conceitos que sustentam o RecebeAPI, uma API para apoiar o recebimento e o acompanhamento de encomendas em condomínios. O fluxo compreende a captura de uma imagem, a identificação de informações por códigos e OCR, a validação dos dados, o registro da encomenda e a comunicação com o morador ou com sistemas integradores. Para fundamentar essa proposta, são discutidos visão computacional, leitura de códigos, reconhecimento óptico de caracteres, integração por APIs, segurança e modelagem do domínio.
+Este capítulo apresenta a fundamentação teórica para o desenvolvimento do RecebeAPI, um serviço para apoiar o recebimento de encomendas em condomínios. O processo se inicia com a captura de uma imagem, utilizando um celular, a identificação de informações por códigos de barras e reconhecimento óptico de caracteres, para auxiliar e, na sequência, realizar a validação dos dados, o registro da encomenda e a comunicação com o morador ou com sistemas integradores. Para fundamentar essa proposta, são discutidos visão computacional, leitura de códigos de barras, reconhecimento óptico de caracteres, integração por APIs, segurança e modelagem do domínio.
 
 \subsection{Contexto do recebimento de encomendas}
 
-O recebimento de uma encomenda na portaria é uma etapa de transferência de responsabilidade: o pacote precisa ser associado a um destinatário, guardado em local conhecido e comunicado ao morador até sua retirada. Quando o processo depende de leitura e registro manuais, podem ocorrer erros de transcrição, atrasos e dificuldade para consultar o histórico. O RecebeAPI concentra-se nessa etapa do processo, sem pretender substituir sistemas completos de gestão condominial ou tratar das etapas de transporte anteriores à chegada ao condomínio.
+Quando o uma encomenda é recebida na portaria, ocorre uma transferência de responsabilidade: o pacote deixa de estar sob a guarda da transportadora contratada do remetente e passa a ser responsabilidade do condomínio até a entrega ao destinatário final. Com isso, o pacote precisa ser associado a uma unidade do condomínio, registrado e guardado até a sua retirada. Esse processo pode ser realizado de algumas maneiras,como: registro manual ou cadastro em algum sistema de informação que necessita de entrada de dados realizada pelo operador. Logo, é possível ocorrer erros de transcrição, atrasos e dificuldade para consultar o histórico. O RecebeAPI possui seu foco nessa etapa do processo, sem pretender substituir sistemas completos de gestão condominial ou tratar das etapas de transporte anteriores à chegada ao condomínio.
 
-Do ponto de vista do sistema, esse processo pode ser representado pelo ciclo de vida da encomenda: recebimento, identificação, registro, notificação e retirada. Separar essas etapas permite definir regras e manter o histórico mesmo quando uma integração externa, como um serviço de mensagens, estiver indisponível. A automação da leitura deve, portanto, apoiar o trabalho da portaria sem eliminar a possibilidade de revisão humana.
+A Figura~\ref{fig:etiqueta_exemplo} apresenta o modelo de etiqueta adotado pelos Correios, que reúne, em uma mesma área, informações estruturadas e texto impresso. O código Data Matrix, o código de rastreamento e o CEP em código de barras linear podem ser lidos automaticamente, enquanto os blocos de endereço do destinatário e do remetente trazem dados em texto, como nome, logradouro e complemento, que identificam a unidade no condomínio \cite{correiosenderecamento2026}. Essa combinação ilustra por que a identificação da encomenda pode envolver tanto a leitura de códigos quanto o reconhecimento de caracteres.
 
-\subsection{Visão computacional e aquisição de imagens}
 
-Visão computacional é a área que desenvolve métodos para obter informações a partir de imagens. No contexto deste trabalho, a entrada é uma fotografia da etiqueta capturada por um celular ou enviada por um sistema integrador. A imagem pode variar em iluminação, foco, resolução, perspectiva e orientação, condições que interferem na localização e no reconhecimento dos elementos impressos \cite{szeliski2022}.
+% \begin{figure}[ht]
+%     \centering
+%     \includegraphics[width=0.5\textwidth]{figuras/etiqueta_correios.png}
+%     \caption{Exemplo de etiqueta de encomenda dos Correios e seus elementos.}
+%     \label{fig:etiqueta_exemplo}
+% \end{figure}
 
-O pré-processamento reúne operações aplicadas à imagem antes de sua análise. Conversão para tons de cinza, ajuste de contraste, redução de ruído e correção de inclinação são exemplos de técnicas que podem facilitar a leitura de texto e códigos. A escolha das operações depende das características das imagens e deve ser avaliada com dados representativos: o pré-processamento pode melhorar a legibilidade, mas não recupera informações que não foram capturadas ou estão encobertas \cite{gonzalez2018}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.8\textwidth]{figuras/etiqueta_correios.eps}
+\caption{Exemplo de etiqueta de encomenda dos Correios e seus elementos.}
+\label{fig:etiqueta_exemplo}
+\fonte{\citeonline{correiosenderecamento2026}.}
+\end{figure}
+
+As etiquetas, contudo, não seguem um padrão único entre transportadoras e plataformas de venda. A Figura~\ref{fig:etiqueta_mercadolivre} mostra o modelo de etiqueta de envio do Mercado Livre, que também combina um código de barras linear e um QR Code com dados textuais do remetente e do destinatário, mas organiza essas informações de forma diferente e acrescenta elementos próprios da logística da plataforma, como códigos de roteirização, data de despacho e um campo de referência com informações adicionais sobre o endereço \cite{mercadolivreetiquetas2026}. Essa variação de leiaute indica que a identificação dos dados não pode depender de posições fixas na imagem e reforça a necessidade de validar as informações extraídas.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.45\textwidth]{figuras/etiqueta_mercadolivre.eps}
+\caption{Exemplo de etiqueta de envio do Mercado Livre.}
+\label{fig:etiqueta_mercadolivre}
+\fonte{\citeonline{mercadolivreetiquetas2026}.}
+\end{figure}
+
+Do ponto de vista sistêmico, o processo pode ser representado pelo ciclo de vida da encomenda quando ela chega ao condomínio: recebimento, identificação, registro, notificação e retirada. Identificar e separar essas etapas permite definir regras e manter o histórico de cada encomenda. A automação da leitura deve, portanto, auxiliar o trabalho da portaria reduzindo a necessidade de revisão humana e possíveis falhas e perdas de encomendas, a fim de melhorar a relação entre os usuários do condomínio.
 
 \subsection{Códigos de barras e QR Codes}
 
 Códigos de barras representam dados em padrões gráficos decodificados por leitores específicos. Os códigos lineares organizam a informação em uma dimensão; os códigos bidimensionais, como o QR Code, distribuem módulos em uma matriz e podem representar dados em duas dimensões. A especificação ISO/IEC 18004 define a simbologia QR Code e suas características \cite{iso18004}.
 
+% inserir figura ilustrativa de código de barras 1D e 2D (QR Code)
+% \begin{figure}[h]
+% \centering
+% \includegraphics[width=0.4\textwidth]{imagens/codigo_barras_1d.jpg}
+% \includegraphics[width=0.4\textwidth]{imagens/qr_code_2d.jpg}
+% \caption{Exemplo de código de barras 1D (esquerda) e QR Code 2D (direita).}
+% \label{fig:codigos_barras}
+% \end{figure}
+
 A leitura de um código pode fornecer um identificador estruturado sem exigir o reconhecimento de cada caractere impresso. Entretanto, sua presença não garante que o conteúdo identifique o destinatário ou a unidade: o dado codificado precisa ser interpretado e validado de acordo com o contexto do sistema. No RecebeAPI, códigos legíveis podem ser priorizados como fonte de identificadores, enquanto o texto da etiqueta e a confirmação do porteiro apoiam a validação. Danos, baixa resolução, reflexos ou enquadramento inadequado também podem impedir a decodificação.
+
+\subsection{Visão computacional e aquisição de imagens}
+
+Visão computacional é a área que desenvolve métodos para extrair informações de imagens e apoiar tarefas como detecção, classificação e reconhecimento. Uma imagem digital pode ser representada como uma matriz de pixels, cujos valores codificam intensidade e, em imagens coloridas, componentes de cor. O processamento desses valores permite transformar a imagem e destacar características relevantes para a tarefa, mas a interpretação depende tanto dos métodos empregados quanto da qualidade da imagem capturada \cite{szeliski2022,gonzalez2018}.
+
+No contexto deste trabalho, a imagem de entrada é uma fotografia da etiqueta capturada por um celular ou enviada por um sistema integrador. Iluminação, foco, resolução, perspectiva, orientação e ruído podem dificultar a localização de textos e códigos. Por isso, um fluxo de visão computacional pode começar pela aquisição e inspeção da imagem, seguir com a preparação necessária e encaminhar regiões relevantes para a leitura de códigos ou para o reconhecimento óptico de caracteres (OCR, \textit{Optical Character Recognition}). O resultado desses mecanismos ainda precisa ser interpretado e validado no contexto da encomenda.
+
+\subsection{Processamento de imagens com OpenCV}
+
+O OpenCV é uma biblioteca de código aberto que disponibiliza operações de processamento de imagens. Seu módulo de processamento inclui, entre outros recursos, filtragem, transformações geométricas, conversão entre espaços de cor e segmentação \citeonline{opencvimgproc2026}. Essas operações atuam sobre a representação da imagem e podem preparar os dados para etapas posteriores de análise.
+% ; não identificam, por si sós, o destinatário ou os demais dados de negócio de uma etiqueta.
+
+Para uma fotografia de etiqueta, o processamento pode envolver selecionar ou recortar a região de interesse, corrigir orientação ou perspectiva quando necessário, converter a imagem para tons de cinza e reduzir ruídos. Uma operação de limiarização pode separar pixels em classes, por exemplo, para produzir uma imagem binária e realçar o contraste entre texto e fundo. A filtragem pode reduzir certos ruídos. Assim, as operações e sua ordem devem ser escolhidas conforme as características da imagem e avaliadas com amostras representativas \cite{opencvimgproc2026}.
+% , da mesma forma, uma transformação geométrica pode corrigir desalinhamentos, desde que a região e os parâmetros sejam determinados adequadamente. Assim, as operações e sua ordem devem ser escolhidas conforme as características da imagem e avaliadas com amostras representativas \cite{opencvimgproc2026}.
+
+No RecebeAPI, a biblioteca é utilizada como apoio ao pré-processamento das imagens antes da leitura de códigos e do OCR. O fluxo pode preparar a imagem, encaminhá-la aos mecanismos de leitura e, em seguida, validar as informações extraídas. Não se presume que todas as operações descritas sejam aplicadas a todas as fotografias. Essa distinção é relevante porque o pré-processamento pode facilitar a leitura, mas não recupera conteúdo ausente, encoberto ou ilegível \cite{gonzalez2018}.
+
 
 \subsection{Reconhecimento óptico de caracteres}
 
-O reconhecimento óptico de caracteres, ou \textit{Optical Character Recognition} (OCR), converte caracteres presentes em uma imagem em texto digital. Em linhas gerais, o processo envolve preparar a imagem, localizar regiões de texto, reconhecer os caracteres e produzir uma saída textual. O Tesseract é um mecanismo de OCR de código aberto cujo funcionamento foi descrito por Smith \cite{smith2007}.
 
-Em etiquetas de encomendas, o OCR pode auxiliar na extração de nomes, códigos de rastreamento e outros dados impressos. A variedade de layouts, fontes e qualidades de imagem pode produzir erros de reconhecimento; por isso, o texto extraído não deve ser tratado como dado confirmado sem validação. Berg, So e Seo estudam a aplicação de OCR com Tesseract à gestão logística, aproximando-se do uso de reconhecimento textual em um processo relacionado à logística \cite{berg2019}.
 
-Um valor de confiança fornecido por um mecanismo de OCR é um indicador associado ao reconhecimento, não necessariamente uma probabilidade calibrada de acerto. Para reduzir registros incorretos, os dados extraídos devem passar por validações de formato e consistência. Quando houver baixa confiança, divergência entre OCR e código ou imagem ilegível, o fluxo proposto deve solicitar correção ou confirmação manual. A definição dos limiares e a avaliação da qualidade da leitura pertencem à etapa experimental do trabalho e devem usar imagens representativas das condições de uso.
+% O reconhecimento óptico de caracteres, ou \textit{Optical Character Recognition} (OCR), identifica caracteres em imagens e os representa digitalmente. O Tesseract é um mecanismo de OCR de código aberto cujo funcionamento foi descrito por Smith \cite{smith2007}. A documentação do Tesseract descreve dois modos de reconhecimento: o baseado em redes neurais LSTM e o mecanismo legado. A execução também depende de arquivos de dados de treinamento, entre eles os correspondentes ao idioma reconhecido \cite{tesseractcli2026}.
+
+% Em etiquetas de encomendas, o OCR pode auxiliar na extração de nomes, códigos de rastreamento e outros dados impressos. O Tesseract gera texto simples por padrão e oferece outros formatos de saída, como TSV, que inclui o texto reconhecido e um campo de confiança por palavra \cite{tesseractcli2026}. Esse campo pode apoiar a identificação de resultados que merecem revisão, mas não substitui a validação de formato e consistência dos dados no contexto da aplicação. O estudo de \citeonline{berg2019} analisa a aplicação de OCR com Tesseract à gestão logística, contexto relacionado ao uso de reconhecimento textual proposto neste trabalho.
+
+% A documentação oficial alerta que características da imagem, como ruído e inclinação, afetam a segmentação e a qualidade do reconhecimento, e apresenta técnicas de pré-processamento para lidar com esses problemas \cite{tesseractquality2026}. Como as etiquetas podem variar em layout e qualidade, o texto extraído não deve ser tratado como dado confirmado sem validação. Quando houver baixa confiança, divergência entre OCR e código ou imagem ilegível, o fluxo proposto deve solicitar correção ou confirmação manual. Os limiares e a qualidade da leitura deverão ser avaliados com imagens representativas das condições de uso.
 
 \subsection{APIs REST e integração de sistemas}
 
-Uma API (\textit{Application Programming Interface}) estabelece um contrato para que sistemas troquem solicitações e respostas sem compartilhar detalhes internos de implementação. REST é um estilo arquitetural para sistemas distribuídos que organiza a interação em torno de recursos e de uma interface uniforme \cite{fielding2000}. Em uma API HTTP, recursos são identificados por URIs e operações utilizam métodos com semântica padronizada, como GET e POST \cite{rfc9110}.
+Uma API (\textit{Application Programming Interface}) permite que sistemas troquem solicitações e respostas sem compartilhar detalhes internos de implementação. REST é um estilo de arquitetura para sistemas distribuídos que organiza a interação em torno de recursos e de uma interface uniforme \cite{fielding2000}. Em uma API HTTP, recursos são identificados por URIs e operações utilizam métodos com semântica padronizada, como os verbos \texttt{GET}, \texttt{POST}, \texttt{PUT} e \texttt{DELETE} \cite{rfc9110}.
 
-Uma restrição relevante do estilo REST é a comunicação sem estado de sessão: cada solicitação deve conter as informações necessárias para ser interpretada, sem depender de contexto de sessão mantido entre solicitações no servidor \cite{fielding2000}. Isso não impede que a aplicação persista encomendas e históricos. No RecebeAPI, essa separação possibilita que diferentes clientes — como uma PWA de referência, um aplicativo condominial existente ou um canal de mensagens — encaminhem a imagem ao mesmo fluxo de negócio.
+Uma observação relevante sobre o estilo REST decorre de uma característica do protocolo HTTP em que a comunicação não mantém o estado de sessão: as solicitações devem ter todas as informações necessárias para ser interpretada, independente do contexto de sessão ser mantido entre solicitações no servidor \cite{fielding2000}. Isso não impede que a aplicação persista encomendas e históricos. No RecebeAPI, essa separação possibilita que diferentes clientes — como uma PWA (\textit{Progressive Web App}) de referência, um aplicativo condominial existente ou um canal de mensagens (WhatsApp, Telegram) — encaminhem a imagem ao mesmo fluxo de negócio.
 
-Além das respostas síncronas, \textit{webhooks} permitem comunicar eventos a sistemas integradores por meio de requisições HTTP enviadas a endereços previamente configurados. Eventos como registro ou retirada podem ser informados sem que o cliente consulte continuamente a API. Como a entrega pode falhar ou ser repetida, o tratamento de tentativas, a rastreabilidade e a prevenção de efeitos duplicados devem ser considerados na implementação.
+Além das respostas síncronas, \textit{webhooks} permitem comunicar eventos a sistemas integradores por meio de requisições HTTP enviadas a endereços previamente configurados (\textit{endpoints}). Eventos como registro ou retirada podem ser informados sem que o cliente consulte continuamente a API. 
+% Como a entrega pode falhar ou ser repetida, o tratamento de tentativas, a rastreabilidade e a prevenção de efeitos duplicados devem ser considerados na implementação.
 
 \subsection{Segurança e proteção de dados}
 
-APIs expõem operações e dados a clientes que podem estar fora do controle direto do sistema. Por isso, autenticação, autorização, validação de entradas, limitação de acesso e proteção dos canais de comunicação são aspectos relevantes ao projeto. A lista OWASP API Security Top 10 reúne riscos recorrentes de segurança em APIs e pode apoiar a identificação de controles a considerar durante o desenvolvimento \cite{owaspapi2023}. No RecebeAPI, o uso de API Keys para clientes integradores deve ser acompanhado de verificação de permissões e proteção das credenciais; a chave, por si só, não substitui controles de autorização.
+APIs podem expor operações e dados a clientes que podem estar fora do controle direto do sistema. Por isso, autenticação, autorização, validação de entradas, limitação de acesso e proteção dos canais de comunicação são importantes para a segurança do projeto. A lista OWASP API Security Top 10 reúne riscos recorrentes de segurança em APIs e pode apoiar a identificação de controles a considerar durante o desenvolvimento \cite{owaspapi2023}. No sistema RecebeAPI, o uso de API Keys para clientes integradores deve ser acompanhado de verificação de permissões e proteção das credenciais.
+% ; a chave, por si só, não substitui controles de autorização.
 
-O processamento de etiquetas e a comunicação com moradores podem envolver dados pessoais, como nome, telefone, unidade residencial e imagens que identificam destinatários. A Lei Geral de Proteção de Dados Pessoais (LGPD) estabelece princípios para o tratamento desses dados, entre eles finalidade, adequação, necessidade, segurança e prevenção \cite{lgpd2018}. Aplicados ao contexto do trabalho, esses princípios orientam a limitação dos dados coletados e compartilhados ao necessário para registrar e entregar a encomenda, bem como a definição de controles de acesso, armazenamento e retenção.
+O processamento de etiquetas e a comunicação com moradores podem envolver dados pessoais, como nome, telefone, unidade residencial e imagens que identificam destinatários. A Lei Geral de Proteção de Dados Pessoais (LGPD) define os princípios para o tratamento desses dados, entre eles finalidade, adequação, necessidade, segurança e prevenção \cite{lgpd2018}. Aplicados ao contexto do trabalho, esses princípios orientam a limitação dos dados coletados e compartilhados ao necessário para registrar e entregar a encomenda, e também orientam a definição de controles de acesso, armazenamento.
+
+No projeto RecebeAPI, o uso de HTTPS nos \textit{endpoints} e em comunicação entre sistemas integrados, para proteger os dados. Os \textit{tokens} de acesso devem ter prazo de validade limitado, serão verificados as API Keys dos integradores também devem ser protegidas e substituídas quando necessário. A autorização deve ser conferida por operação e por recurso, segmentando o acesso aos dados do condomínio e da unidade pertinentes. De forma complementar, a proteção aos dados armazenados e a limitação de tempo de retenção das informações contribuem para a segurança e conformidade com a LGPD \cite{lgpd2018}.
 
 \subsection{Modelagem do domínio com DDD}
 
-\textit{Domain-Driven Design} (DDD) é uma abordagem de desenvolvimento que prioriza a compreensão do domínio do negócio e a colaboração entre especialistas e desenvolvedores. O modelo do software deve representar conceitos, regras e processos do problema, em vez de ser definido apenas pelas tecnologias adotadas \cite{evans2003}.
+O \textit{Domain-Driven Design} (DDD) é uma abordagem de desenvolvimento de software que prioriza a compreensão do domínio do negócio e a colaboração entre especialistas do negócio e desenvolvedores. O modelo do software deve representar conceitos, regras e processos do problema, em vez de ser definido apenas pelas tecnologias adotadas \cite{evans2003}.
 
-A linguagem ubíqua é o vocabulário compartilhado entre participantes do projeto, documentação e código. Para este trabalho, termos como \textit{Encomenda}, \textit{Unidade}, \textit{Destinatário}, \textit{Local de armazenamento}, \textit{Notificação} e \textit{Retirada} devem manter significados consistentes. Esse vocabulário ajuda a expressar regras sem ambiguidades, como a condição para registrar uma encomenda ou impedir sua notificação após a retirada.
+\subsubsection{Conceitos fundamentais}
 
-No modelo tático do DDD, entidades possuem identidade própria e podem mudar ao longo do tempo; \textit{Encomenda} é um exemplo, pois mantém sua identidade durante as mudanças de estado. \textit{Value Objects} são definidos por seus valores e pelas regras de validade associadas, como um código de rastreamento ou uma unidade. Agregados agrupam objetos cujas invariantes precisam ser preservadas em conjunto, com uma raiz responsável por controlar as alterações relevantes \cite{evans2003}.
+O \textbf{domínio} é a área de conhecimento ou atividade à qual o software se aplica, isto é, o assunto que o usuário pretende resolver com o sistema. O \textbf{modelo de domínio} é uma abstração seletiva desse conhecimento: não é um diagrama específico, mas a ideia organizada que o diagrama, a documentação e o código procuram transmitir. Evans descreve a construção desse modelo como um processo contínuo de \textit{knowledge crunching}, no qual desenvolvedores e especialistas do domínio exploram o problema, descartam conceitos irrelevantes e refinam aqueles que explicam as regras do negócio \cite[cap.~1]{evans2003}.
 
-Os contextos delimitados (\textit{Bounded Contexts}) definem fronteiras nas quais um modelo e seus termos possuem significado específico. Na proposta, o recebimento de encomendas constitui o domínio central; processamento de imagens, cadastro de moradores e notificações são responsabilidades relacionadas que podem ser isoladas por interfaces. Eventos de domínio, como encomenda registrada ou retirada, podem comunicar mudanças entre essas responsabilidades. Essa separação permite substituir mecanismos de OCR ou provedores de mensagens sem incorporar suas particularidades às regras centrais do negócio \cite{evans2003}.
+A \textbf{linguagem ubíqua} (\textit{Ubiquitous Language}) é o vocabulário compartilhado entre participantes do projeto, documentação e código, construído a partir do modelo \cite[cap.~2]{evans2003}. No RecebeAPI, termos como \textit{Encomenda}, \textit{Unidade}, \textit{Destinatário}, \textit{Local de armazenamento} e \textit{Notificação} devem ter seu significado estabelecido de forma perene e consistente ao longo do desenvolvimento. Esse vocabulário ajuda a expressar regras sem ambiguidades, como a condição para registrar uma encomenda. Caso algum termo seja revisado e precise ser alterado, o modelo e o código também devem ser atualizados para refletir a mudança, garantindo a coerência entre a linguagem usada na comunicação com os especialistas e a implementação, princípio que Evans denomina \textit{Model-Driven Design} \cite[cap.~3]{evans2003}.
+
+Para que o modelo possa ser expresso diretamente no código, o DDD recomenda isolar o domínio por meio de uma \textbf{arquitetura em camadas} (\textit{Layered Architecture}). As camadas usuais são: interface do usuário, responsável por apresentar informações e receber comandos; aplicação, que coordena as tarefas sem conter regras de negócio; domínio, que concentra conceitos, estados e regras; e infraestrutura, que oferece recursos técnicos como persistência, mensageria e comunicação externa. Cada camada depende apenas das camadas inferiores, de modo que as regras de negócio se concentrem no domínio, evitando dispersão em telas, consultas a bancos de dados ou integrações \cite[cap.~4]{evans2003}.
+
+A Figura~\ref{fig:arquitetura_camadas} adapta essa organização à proposta do RecebeAPI. A camada de interface representa os pontos de entrada das solicitações, inclusive a API acessada pela PWA e por sistemas integradores. A aplicação coordena os casos de uso; o domínio contém os conceitos e regras de recebimento; e a infraestrutura reúne recursos técnicos necessários às demais camadas. As setas indicam a direção geral das dependências entre camadas, não a sequência completa de mensagens ou um inventário de componentes já implementados.
+
+\begin{figure}[htbp]
+\centering
+\caption{Arquitetura em camadas proposta para o RecebeAPI.}
+\label{fig:arquitetura_camadas}
+\begin{tikzpicture}[
+    camada/.style={draw, align=center, text width=10.5cm, minimum height=1.1cm, font=\small},
+    >=Stealth
+]
+    \node[camada] (interface) at (0,0) {\textbf{Interface}\\ API REST e acesso pela PWA ou por sistemas integradores};
+    \node[camada] (aplicacao) at (0,-1.7) {\textbf{Aplicação}\\ Coordenação do registro, da consulta e da retirada};
+    \node[camada] (dominio) at (0,-3.4) {\textbf{Domínio}\\ Encomendas, unidades e regras de negócio};
+    \node[camada] (infraestrutura) at (0,-5.1) {\textbf{Infraestrutura}\\ Persistência, leitura de etiquetas e integrações externas};
+    \draw[->, thick] (interface) -- (aplicacao);
+    \draw[->, thick] (aplicacao) -- (dominio);
+    \draw[->, thick] (dominio) -- (infraestrutura);
+\end{tikzpicture}
+\fonte{Adaptado de \citeonline[cap.~4]{evans2003}.}
+\end{figure}
+
+\subsubsection{Fluxo de registro orientado ao domínio}
+
+A organização em camadas pode ser complementada pela representação do fluxo de registro de uma encomenda. Nessa proposta, a aplicação coordena as operações, enquanto o modelo de domínio expressa os conceitos e as regras do recebimento. Os mecanismos de leitura, armazenamento e comunicação são recursos de infraestrutura, cuja implementação não deve determinar as regras de negócio \cite[cap.~4]{evans2003}.
+
+A Figura~\ref{fig:fluxo_registro_ddd} apresenta o fluxo principal proposto para o RecebeAPI. A fotografia chega pelo WhatsApp, pela PWA ou por um sistema integrador; em seguida, são lidos os códigos da etiqueta e realizado o OCR complementar. Os dados identificados são validados segundo as regras do domínio e, quando necessário, confirmados ou corrigidos pelo porteiro e novamente validados antes do registro. Após o registro e a persistência da encomenda, são previstas a notificação ao morador e a comunicação do evento aos sistemas integradores por \textit{webhooks}.
+
+As setas representam a sequência geral do registro, e não dependências de código. O banco de dados e os serviços de comunicação não são etapas da identificação por OCR: são recursos utilizados para outras responsabilidades do fluxo. A figura não exclui operações anteriores de infraestrutura, como o armazenamento da fotografia ou a consulta de cadastros para validação, nem representa todos os casos de uso do sistema. Trata-se de uma proposta a ser avaliada, não de uma implementação concluída.
+
+\begin{figure}[htbp]
+\centering
+\caption{Fluxo proposto de registro de encomendas orientado ao domínio.}
+\label{fig:fluxo_registro_ddd}
+\begin{tikzpicture}[
+    etapa/.style={draw, align=center, text width=8cm, minimum height=0.95cm, font=\small},
+    confirmacao/.style={draw, align=center, text width=2.5cm, minimum height=1.1cm, font=\footnotesize},
+    >=Stealth
+]
+    \node[etapa] (entrada) at (0,0) {\textbf{Entrada da fotografia}\\ WhatsApp, PWA ou sistema integrador};
+    \node[etapa] (leitura) at (0,-1.5) {\textbf{Identificação da etiqueta -- infraestrutura}\\ Leitura de códigos seguida de OCR complementar};
+    \node[etapa] (validacao) at (0,-3) {\textbf{Validação -- aplicação e domínio}\\ Verificação dos dados e das regras de recebimento};
+    \node[confirmacao] (confirmacao) at (6,-3) {\textbf{Quando necessário}\\ Confirmação ou correção e nova validação};
+    \node[etapa] (registro) at (0,-4.8) {\textbf{Registro -- aplicação e domínio}\\ Registro da encomenda com dados válidos};
+    \node[etapa] (persistencia) at (0,-6.3) {\textbf{Persistência -- infraestrutura}\\ Armazenamento do registro no banco de dados};
+    \node[etapa] (comunicacao) at (0,-7.8) {\textbf{Comunicação -- infraestrutura}\\ Notificação ao morador e \textit{webhooks} aos integradores};
+    \draw[->] (entrada) -- (leitura);
+    \draw[->] (leitura) -- (validacao);
+    \draw[->] (validacao) -- (registro);
+    \draw[->] (validacao.east) -- (confirmacao.west);
+    \draw[->] (confirmacao.south) |- (registro.east);
+    \draw[->] (registro) -- (persistencia);
+    \draw[->] (persistencia) -- (comunicacao);
+\end{tikzpicture}
+\fonte{Elaborado pelo autor.}
+\end{figure}
+
+
+
+
+% \subsubsection{Blocos de construção do modelo}
+
+% Os blocos de construção são os padrões táticos utilizados para representar o modelo em software \cite[cap.~5--6]{evans2003}:
+
+% \begin{itemize}
+%     \item \textbf{Entidade} (\textit{Entity}): objeto definido principalmente por sua identidade, e não por seus atributos. A identidade permanece a mesma ao longo do ciclo de vida, mesmo quando o estado muda. \textit{Encomenda} é um exemplo, pois continua sendo a mesma encomenda ao passar de recebida para notificada e retirada.
+
+%     \item \textbf{Objeto de valor} (\textit{Value Object}): objeto que descreve uma característica do domínio e não possui identidade conceitual; dois objetos de valor com os mesmos atributos são equivalentes. Recomenda-se que sejam imutáveis e que validem seus próprios dados no momento da criação, como um código de rastreamento ou a identificação de uma unidade.
+
+%     \item \textbf{Serviço de domínio} (\textit{Service}): operação significativa do domínio que não pertence naturalmente a uma entidade ou a um objeto de valor. O serviço é definido por sua interface, nomeado com termos da linguagem ubíqua e não mantém estado próprio.
+
+%     \item \textbf{Módulo} (\textit{Module}): agrupamento de conceitos relacionados, cujos nomes também fazem parte da linguagem ubíqua, de modo a apresentar o modelo em partes coesas e com baixo acoplamento.
+
+%     \item \textbf{Agregado} (\textit{Aggregate}): conjunto de entidades e objetos de valor tratado como uma unidade para fins de alteração de dados. Cada agregado possui uma \textbf{raiz} (\textit{Aggregate Root}), única entidade que pode ser referenciada por objetos externos; o acesso aos demais elementos ocorre somente por meio dela.
+
+%     \item \textbf{Fábrica} (\textit{Factory}): elemento responsável por encapsular a criação de objetos e agregados complexos, garantindo que sejam produzidos em um estado válido.
+
+%     \item \textbf{Repositório} (\textit{Repository}): abstração que oferece acesso a agregados persistidos como se estivessem em uma coleção em memória. O domínio declara a interface do repositório, e a infraestrutura fornece a implementação concreta, o que mantém as regras de negócio independentes da tecnologia de armazenamento.
+% \end{itemize}
+
+% As \textbf{invariantes} são regras de consistência que devem ser mantidas sempre que os dados mudam \cite[cap.~6]{evans2003}. O agregado define o limite dentro do qual essas regras são garantidas: a raiz verifica as invariantes a cada operação, impedindo que o objeto atinja um estado inválido. No RecebeAPI, são exemplos de invariantes que uma encomenda só pode ser registrada quando associada a uma unidade válida e que uma encomenda já retirada não pode ser retirada novamente. Evans também recomenda tornar essas regras explícitas por meio de asserções, que declaram pré-condições, pós-condições e invariantes das operações \cite[cap.~10]{evans2003}.
+
+% O termo \textbf{interface}, no DDD, refere-se ao contrato público pelo qual um elemento do modelo é utilizado, independentemente de sua implementação. Evans propõe \textbf{interfaces reveladoras de intenção} (\textit{Intention-Revealing Interfaces}): nomes de classes, métodos e parâmetros devem descrever o efeito e o propósito da operação na linguagem ubíqua, e não o modo como ela é realizada \cite[cap.~10]{evans2003}. Assim, um método como \texttt{registrarRetirada} comunica uma regra do domínio, enquanto detalhes técnicos permanecem encapsulados. Interfaces também permitem que o domínio dependa de abstrações, como repositórios ou serviços externos, cujas implementações podem ser substituídas.
+
+% \subsubsection{Design estratégico}
+
+% Em sistemas maiores, não é viável manter um único modelo para todo o software. O design estratégico do DDD trata da integridade e da organização de múltiplos modelos \cite[cap.~14--15]{evans2003}:
+
+% \begin{itemize}
+%     \item \textbf{Contexto delimitado} (\textit{Bounded Context}): limite explícito no qual um modelo particular é definido e aplicável. Dentro dele, os termos da linguagem ubíqua têm significado único e consistente; fora dele, o mesmo termo pode ter outro significado. Por exemplo, ``Destinatário'' no recebimento de encomendas pode não corresponder exatamente ao ``Morador'' de um sistema de gestão condominial.
+
+%     \item \textbf{Mapa de contextos} (\textit{Context Map}): representação dos contextos delimitados de um sistema e das relações entre eles, tornando explícitos os pontos de contato, as traduções necessárias e as dependências entre equipes ou sistemas.
+
+%     \item \textbf{Camada anticorrupção} (\textit{Anticorruption Layer}): camada de tradução que isola um modelo de outro sistema, convertendo conceitos externos para os termos do modelo local. Evita que particularidades de sistemas legados ou de terceiros contaminem as regras do domínio.
+
+%     \item \textbf{Serviço de host aberto} (\textit{Open Host Service}) e \textbf{linguagem publicada} (\textit{Published Language}): protocolo de acesso bem definido, acompanhado de uma linguagem de intercâmbio documentada, oferecido a vários sistemas que precisam se integrar a um contexto.
+
+%     \item \textbf{Domínio central} (\textit{Core Domain}): parte do modelo que representa o principal valor do sistema e que deve receber maior esforço de modelagem. Partes necessárias, mas não específicas do negócio, são tratadas como \textbf{subdomínios genéricos} (\textit{Generic Subdomains}) e podem ser resolvidas com soluções prontas ou de menor custo.
+% \end{itemize}
+
+Na proposta, o recebimento de encomendas é o domínio central; processamento de imagens, cadastro de moradores e notificações são responsabilidades relacionadas que podem ser isoladas em contextos próprios e acessadas por interfaces. A integração com aplicativos condominiais pode ser tratada por uma camada anticorrupção, e a API REST do RecebeAPI pode ser compreendida como um serviço de host aberto para clientes integradores. Eventos de domínio, como encomenda registrada ou retirada, podem comunicar mudanças entre essas responsabilidades. Essa separação permite substituir mecanismos de identificação de imagens, provedores de mensagens e canais de notificação sem incorporar suas particularidades às regras centrais do negócio \cite{evans2003}.
+
+% \subsubsection{Modularidade e substituição dos mecanismos de identificação}
+
+% A modularidade do RecebeAPI decorre da aplicação combinada dos conceitos apresentados. O ponto central é que o domínio não precisa saber \emph{como} os dados de uma etiqueta são extraídos, apenas \emph{o que} é extraído e com qual grau de confiança. Por isso, o reconhecimento de texto e a identificação de documentos são tratados como um \textbf{subdomínio genérico}: são necessários ao funcionamento do sistema, mas não constituem o diferencial do negócio e podem ser atendidos por soluções prontas \cite[cap.~15]{evans2003}.
+
+% Na prática, o domínio declara uma interface, aqui denominada \texttt{LeitorDeEtiqueta}, que expressa a intenção da operação na linguagem ubíqua: receber a imagem de uma etiqueta e devolver os dados identificados. O resultado é representado por um objeto de valor, \texttt{DadosDaEtiqueta}, contendo os campos reconhecidos (destinatário, unidade, código de rastreamento), a origem de cada informação e um indicador de confiança. Da mesma forma que ocorre com os repositórios, o domínio define o contrato e a camada de infraestrutura fornece as implementações concretas \cite[cap.~4--6]{evans2003}. Cada implementação funciona como uma \textbf{camada anticorrupção}: traduz o formato de saída específico de uma ferramenta, seja o TSV do Tesseract, a resposta JSON de um serviço de OCR em nuvem ou o texto gerado por um modelo de inteligência artificial multimodal, para o objeto de valor do domínio \cite[cap.~14]{evans2003}.
+
+% Essa estrutura corresponde ao padrão \textbf{Estratégia} (\textit{Strategy}), que Evans relaciona ao modelo de domínio sob o nome de \textbf{Política} (\textit{Policy}): diferentes algoritmos que atendem à mesma interface podem ser selecionados conforme a necessidade, sem alterar o código que os utiliza \cite[cap.~12]{evans2003}. A escolha do leitor ocorre na camada de aplicação, por configuração, e implementações podem ser combinadas, por exemplo, tentando primeiro a leitura do código de barras, em seguida o OCR e, em caso de baixa confiança, um modelo de IA. A Figura~\ref{fig:ddd_modularidade} ilustra essa organização.
+
+% \begin{figure}[htbp]
+% \centering
+% \begin{tikzpicture}[
+%     node distance=0.9cm and 0.4cm,
+%     caixa/.style={draw, rounded corners, align=center, minimum height=0.9cm, font=\small},
+%     porta/.style={draw, dashed, rounded corners, align=center, minimum height=0.9cm, font=\small},
+%     seta/.style={-{Stealth}, thick},
+%     impl/.style={-{Triangle[open]}, dashed}
+% ]
+% \node[caixa, minimum width=10cm] (app) {\textbf{Aplicação}\\Caso de uso \texttt{RegistrarEncomenda}};
+% \node[caixa, minimum width=10cm, below=of app] (dom) {\textbf{Domínio}\\\texttt{Encomenda} (agregado) \quad \texttt{DadosDaEtiqueta} (objeto de valor)};
+% \node[porta, below=0.5cm of dom, minimum width=5cm] (porta) {\textit{interface} \texttt{LeitorDeEtiqueta}};
+% \node[caixa, below=1.4cm of porta, xshift=-4.2cm, text width=2.1cm] (bar) {Leitor de código de barras};
+% \node[caixa, right=of bar, text width=2.1cm] (tes) {Tesseract OCR};
+% \node[caixa, right=of tes, text width=2.1cm] (nuvem) {Serviço de OCR em nuvem};
+% \node[caixa, right=of nuvem, text width=2.1cm] (ia) {Modelo de IA multimodal};
+% \node[font=\small\bfseries, below=0.45cm of tes, xshift=1.35cm] {Infraestrutura (adaptadores substituíveis)};
+
+% \draw[seta] (app) -- (dom);
+% \draw[seta] (dom) -- (porta);
+% \foreach \n in {bar, tes, nuvem, ia} { \draw[impl] (\n.north) -- (porta.south); }
+% \end{tikzpicture}
+% \caption{Interface do domínio e implementações substituíveis para identificação de etiquetas.}
+% \label{fig:ddd_modularidade}
+% \end{figure}
+
+% Com essa separação, adicionar um novo mecanismo de OCR ou um modelo de IA para identificar documentos consiste em criar uma nova implementação de \texttt{LeitorDeEtiqueta} e registrá-la na configuração. O agregado \texttt{Encomenda}, suas invariantes e os casos de uso permanecem inalterados. Uma regra do domínio também se mantém independentemente da tecnologia: os dados extraídos são tratados como sugestões até a confirmação do porteiro, de modo que a troca do mecanismo de leitura não altera a responsabilidade sobre o registro. A mesma interface permite ainda criar implementações simuladas para testes automatizados e comparar diferentes leitores sobre o mesmo conjunto de imagens, o que apoia a avaliação experimental prevista neste trabalho.
 
 \section{Trabalhos Relacionados}
 
-Berg, So e Seo apresentam um estudo sobre a aplicação de OCR com Tesseract à gestão logística \cite{berg2019}. O trabalho é relacionado a esta pesquisa por empregar reconhecimento de texto em um contexto logístico. A proposta do RecebeAPI, contudo, concentra-se no registro da encomenda na portaria de condomínios e combina a leitura de códigos, o OCR, a validação humana e a integração com sistemas e canais de notificação.
+\subsection{Soluções comerciais para gestão de encomendas}
 
-Essa relação delimita a contribuição pretendida: o OCR é tratado como uma etapa de um fluxo de negócio mais amplo, e não como solução isolada para extração de texto. O projeto também diferencia as fontes de informação — código, texto reconhecido e confirmação humana — e prevê o encaminhamento do resultado a clientes integradores por API. A comparação de desempenho com outras soluções ou com o estudo citado não é afirmada neste capítulo; deverá ser feita somente se os métodos, dados e métricas correspondentes forem identificados e reproduzidos de forma adequada.
+\citeonline{minhaencomenda2026} apresenta uma solução comercial voltada a síndicos e administradoras, com registro de encomendas por fotografia da etiqueta, identificação automática do morador, confirmação pelo operador e notificações por diferentes canais. A página também descreve funcionalidades de auditoria, perfis de acesso, comprovante de retirada e integração por API sob demanda. Esses recursos indicam que a automação do recebimento e a comunicação com moradores já são preocupações presentes em produtos do segmento. As funcionalidades e os resultados divulgados são informações do próprio fornecedor e não constituem, por si sós, evidência independente de desempenho.
+
+\citeonline{encomendasapp2026} é umaplicativo para protocolar encomendas e correspondências, com leitura de etiquetas pela câmera ou por leitor externo, notificações por WhatsApp e e-mail, histórico de movimentações, assinatura na retirada e exportação de dados. A página informa também que o cadastro de moradores pode ser alimentado durante o registro das encomendas e que o acesso pode ser realizado no sistema. 
+% Assim como no caso anterior, essas características foram identificadas na apresentação pública do produto e devem ser entendidas como declarações do fornecedor.
+
+As soluções analisadas atendem diretamente à gestão operacional de encomendas em condomínios, incluindo registro, notificação e rastreabilidade. O RecebeAPI, por sua vez, propõe concentrar-se em um serviço integrável para receber imagens e apoiar a identificação de informações por códigos de barras e OCR, submetendo os dados extraídos à validação antes de encaminhá-los ao sistema cliente. Essa delimitação não pressupõe que os produtos comerciais deixem de oferecer integrações ou leitura automatizada; indica uma diferença de escopo e de forma de disponibilização. Uma comparação funcional ou de desempenho mais ampla dependeria de acesso às versões em uso, documentação técnica e critérios de teste comuns.
+
+% \subsection{Estudos acadêmicos relacionados}
+
+% O estudo de Berg, So e Seo \cite{berg2019} tem como tema a aplicação do OCR Tesseract à gestão logística, relacionando o reconhecimento textual ao contexto mais amplo de logística. O título e os metadados bibliográficos permitem identificar essa proximidade temática, mas não bastam para afirmar resultados, métodos ou métricas específicos sem consulta ao texto integral. Para o RecebeAPI, a relação está no uso do OCR em um fluxo de encomendas; a proposta diferencia-se por tratar a leitura como uma etapa de um serviço de recebimento em condomínios, combinada à leitura de códigos, à validação dos dados e à integração com sistemas clientes.
+
+% As outras duas fontes acadêmicas indicadas para este trabalho devem ser examinadas a partir de seus registros bibliográficos e textos integrais antes de serem incorporadas à síntese teórica. A análise comparativa deve identificar, para cada fonte, objetivo, método, contexto de aplicação, resultados e limitações, distinguindo evidências acadêmicas das descrições comerciais. Essa verificação é necessária para estabelecer com precisão a contribuição do RecebeAPI e evitar atribuir às fontes conclusões que não tenham sido confirmadas.

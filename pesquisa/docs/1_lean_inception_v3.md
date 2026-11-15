@@ -319,7 +319,7 @@ flowchart TD
 | F-08 | Integração | Webhooks com novas tentativas | RF-08 |
 | F-09 | Consulta | Status, histórico e filtros | RF-09 |
 | F-10 | Registro | Confirmação de retirada | RF-10 |
-| F-11 | Notificação | Lembrete e expiração em 48 horas | RF-11 |
+| F-11 | Notificação | Lembrete após 24 horas e expiração em 48 horas | RF-11 |
 | F-12 | Relatórios | Recebidas, retiradas e pendentes | RF-12 |
 | F-13 | Segurança | API Key e logs de requisições | RF-13 |
 | F-14 | Integração | Documentação OpenAPI | RF-14 |
@@ -415,7 +415,7 @@ Content-Type: multipart/form-data
     "tracking": "BR123456789",
     "unidade": "302"
   },
-  "confianca_ocr": 0.85,
+  "confianca_ocr": 85,
   "requer_confirmacao": false,
   "local_armazenamento": "Armário 3"
 }

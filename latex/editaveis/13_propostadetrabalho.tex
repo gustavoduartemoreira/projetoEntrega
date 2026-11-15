@@ -49,7 +49,7 @@ Para reduzir o esforço de quem recebe a encomenda, a foto pode chegar à API po
 
 \begin{itemize}
 	\item \textbf{Canal 1, WhatsApp:} o porteiro envia a foto para o número do sistema e recebe, no mesmo chat, o resumo do registro ou um pedido de confirmação. Só números previamente cadastrados são aceitos.
-	\item \textbf{Canal 2, PWA de referência:} página web que pode ser instalada no celular, que abre a câmera, orienta o enquadramento e tenta ler o código no próprio aparelho antes do envio.
+	\item \textbf{Canal 2, PWA de referência:} página web que pode ser instalada no celular e permite capturar ou selecionar a fotografia da etiqueta e enviá-la à API. A PWA não realiza leitura de códigos, OCR ou outras etapas de processamento da imagem; essas operações são executadas no servidor, que retorna o resultado para apresentação e, quando necessário, confirmação ou correção pelo porteiro.
 	\item \textbf{Canal 3, aplicativo existente:} um aplicativo de condomínio já em uso envia a foto com uma API Key e uma única chamada HTTPS.
 \end{itemize}
 
@@ -125,7 +125,7 @@ Nesta seção, serão apresentados os requisitos funcionais e não funcionais do
 		RF-14 & Oferecer integração simples e documentada para aplicativos de condomínio. \\ \hline
 		RF-15 & Registrar cada evento com data e hora e rejeitar fotos ilegíveis, pedindo nova foto. \\ \hline
 		RF-16 & Receber as fotos enviadas pelo porteiro por WhatsApp, apenas de números cadastrados (canal 1). \\ \hline
-		RF-17 & Disponibilizar uma PWA de referência com captura pela câmera e leitura do código no aparelho (canal 2). \\ \hline
+		RF-17 & Disponibilizar uma PWA de referência para capturar ou selecionar e enviar a foto da etiqueta, apresentando o resultado processado no servidor para confirmação ou correção (canal 2). \\ \hline
 		RF-18 & Permitir que um aplicativo existente envie fotos com uma API Key e uma chamada HTTPS (canal 3). \\ \hline
 		RF-19 & Reduzir o esforço do porteiro: local padrão, confirmação curta, unidade opcional e várias fotos em sequência. \\ \hline
 		RF-20 & Manter cadastro mínimo de porteiros autorizados, moradores e unidades. \\ \hline

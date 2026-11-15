@@ -6,7 +6,7 @@ API de recebimento inteligente de encomendas para condomínios.
 
 ## Visão geral
 
-A RecebeAPI automatiza o registro de encomendas recebidas na portaria. A partir de uma foto da etiqueta, o serviço usa OCR para extrair os dados relevantes, associa a encomenda a uma unidade e dispara uma notificação para o morador pelo WhatsApp ou por um sistema condominial integrado.
+A RecebeAPI automatiza o registro de encomendas recebidas na portaria. A partir de uma foto da etiqueta, o serviço tenta primeiro ler QR Codes e códigos de barras e usa OCR para complementar os dados. Após validar destinatário e unidade, registra a encomenda e solicita uma notificação ao morador, prioritariamente pelo WhatsApp. A foto pode chegar por WhatsApp, pela PWA de referência ou por integração com um aplicativo condominial existente.
 
 A solução foi pensada como um serviço de API, permitindo que empresas de software condominial aproveitem o fluxo sem precisar desenvolver um aplicativo completo ou manter sua própria infraestrutura de OCR e mensageria.
 
@@ -17,38 +17,42 @@ O registro manual de encomendas exige digitação, consome tempo e pode gerar er
 ## Objetivos
 
 - Reduzir o tempo de registro de uma encomenda.
-- Extrair dados de etiquetas por meio de OCR.
-- Notificar o morador em tempo real.
+- Identificar dados da etiqueta por QR Code, código de barras e OCR complementar.
+- Notificar o morador prioritariamente pelo WhatsApp.
 - Informar o local exato de armazenamento.
-- Integrar-se a aplicativos condominiais existentes por API e webhooks.
+- Integrar-se a aplicativos condominiais existentes por API e publicar eventos por webhooks.
 - Manter histórico e rastreabilidade do ciclo de vida da encomenda.
 
 ## Fluxo principal
 
 ```mermaid
 flowchart LR
-    A[Foto da etiqueta] --> B[Processamento OCR]
-    B --> C{Confiança da leitura}
-    C -->|Alta| D[Validar e registrar]
-    C -->|Baixa| E[Solicitar confirmação manual]
+    A[Foto da etiqueta] --> B[Ler QR Code e código de barras]
+    B --> C[Executar OCR complementar]
+    C --> D{Dados suficientes, consistentes e confiáveis?}
+    D -->|Não| E[Solicitar confirmação ou nova foto]
     E --> D
-    D --> F[Armazenar encomenda]
-    F --> G[Notificar morador]
-    G --> H[Confirmar retirada]
+    D -->|Sim| F[Registrar encomenda e histórico]
+    F --> G[Definir local de armazenamento]
+    G --> H[Solicitar notificação ao morador]
+    H --> I[Confirmar retirada]
 ```
 
 ## Escopo
 
 ### Incluído
 
-- API REST para gestão de encomendas.
-- Processamento OCR de etiquetas.
+- API REST para receber fotos e registrar encomendas.
+- Leitura de QR Code e código de barras, com OCR complementar.
+- PWA de referência para captura e envio de fotos.
 - Cadastro de moradores e unidades para integração.
 - Notificações via WhatsApp.
 - Webhooks para eventos do domínio.
-- Histórico e relatórios básicos via API.
-- Autenticação por API Key.
+- Consulta de status e histórico via API.
+- Autenticação por credencial provisionada nos canais PWA e API; remetente autorizado no WhatsApp.
 - Documentação OpenAPI.
+
+Relatórios, lembretes e expiração estão planejados para evolução após o MVP.
 
 ### Fora do escopo atual
 
@@ -75,9 +79,9 @@ A comunicação entre contextos ocorre por APIs e eventos de domínio, como `Enc
 
 - Uma encomenda precisa ter um destinatário identificado.
 - O local de armazenamento é obrigatório.
-- Leituras OCR com confiança inferior a 40% exigem confirmação manual.
+- Confiança OCR inferior a 40% ou divergência relevante entre fontes exige confirmação manual.
 - Uma encomenda retirada não pode ser notificada novamente.
-- Encomendas não retiradas após 48 horas podem gerar lembrete.
+- Na evolução prevista, encomendas não retiradas recebem lembrete após 24 horas e expiram após 48 horas, conforme a configuração.
 - O status da encomenda deve avançar sem retornar a uma etapa anterior.
 
 ## Ciclo de vida da encomenda

@@ -1,0 +1,28 @@
+@startuml
+left to right direction
+
+actor "Síndico / gestor autorizado" as Gestor
+
+rectangle "RecebeAPI" {
+  usecase "Consultar encomendas" as Consultar
+  usecase "Filtrar por período,\nunidade ou status" as Filtrar
+  usecase "Consultar histórico\nde eventos" as Historico
+  usecase "Gerar relatório de\nrecebidas, retiradas e pendentes" as Relatorio
+}
+
+Gestor --> Consultar
+Gestor --> Historico
+Gestor --> Relatorio
+
+Filtrar ..> Consultar : <<extend>>
+
+note bottom of Gestor
+  O gestor só consulta dados
+  autorizados para seu perfil.
+end note
+
+note bottom of Relatorio
+  Relatórios e histórico estão
+  previstos para evolução do sistema.
+end note
+@enduml

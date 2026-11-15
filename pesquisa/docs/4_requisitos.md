@@ -1,252 +1,264 @@
-# Requisitos do Projeto - RecebeAPI
+# Requisitos do Projeto — RecebeAPI
 
-## 1. Visão geral
+## 1. Visão geral e escopo
 
-Este documento consolida os requisitos da API de recebimento inteligente de encomendas para condomínios, com base no Lean Inception (versão 3, [1_lean_inception_v3.md](./1_lean_inception_v3.md)) e no plano de arquitetura DDD.
+O RecebeAPI é um serviço de backend para receber fotos de etiquetas, identificar e validar dados, registrar encomendas em condomínios e notificar os moradores. Não substitui um sistema de gestão condominial e não fornece uma interface completa de gestão.
 
-A API é a camada de integração e processamento do negócio. A interface com os usuários finais não é uma interface nativa do produto: a foto da etiqueta chega por três canais de entrada, todos levando ao mesmo caso de uso de registro, e o morador é notificado por WhatsApp.
+Os três canais de entrada da foto devem levar ao mesmo fluxo de processamento e registro:
 
-| Canal | Descrição |
-|---|---|
-| **A — WhatsApp** | O porteiro envia a foto por WhatsApp, sem instalar nada, e recebe a resposta no mesmo chat. |
-| **B1 — PWA de referência** | Página web instalável, usada como cliente de demonstração, com câmera, leitura de código no aparelho e confirmação em um toque. Não é um produto de interface. |
-| **B2 — Aplicativo existente** | Um aplicativo condominial já em uso envia a foto por `POST /v1/encomendas`, com integração mínima (uma API Key e uma chamada HTTP). |
+| Canal | Cliente | Autenticação e interação |
+|---|---|---|
+| **A — WhatsApp** | Provedor integrado | O porteiro envia a foto ao número do serviço. O sistema valida o remetente e responde no mesmo chat. |
+| **B1 — PWA de referência** | Cliente web demonstrativo | O porteiro captura e envia a foto pelo navegador e pode confirmar ou corrigir a leitura. A PWA usa credencial de acesso provisionada pelo condomínio; não exige criação de conta pessoal. |
+| **B2 — Aplicativo existente** | Aplicativo condominial | O cliente envia a foto à API com uma API Key e uma chamada HTTP. |
 
-O sistema tem como objetivo automatizar o registro de encomendas a partir de fotos de etiquetas, extrair dados por QR Code, barcode e OCR, registrar a entrega em um fluxo de armazenamento e notificação, e integrar esse processo com aplicativos condominiais existentes e com o WhatsApp, exigindo o mínimo de esforço de quem recebe a encomenda.
+O WhatsApp também é o canal prioritário para notificar o morador. Esse envio é distinto dos webhooks de saída, que comunicam eventos do domínio aos sistemas integradores. A PWA é um cliente de demonstração e não um produto de interface condominial.
 
----
+O MVP será demonstrado em ambiente controlado, sem produção nem clientes reais. Requisitos de escala de produção e metas de SLA não fazem parte do escopo atual.
 
 ## 2. Requisitos funcionais
 
-### RF-01 - Recebimento de foto da etiqueta
-- O sistema deve permitir que o porteiro envie uma foto da etiqueta da encomenda.
-- A imagem deve ser armazenada com referência para posterior consulta.
-- O sistema deve aceitar imagens em formatos comuns, como JPEG e PNG.
+### RF-01 — Receber e armazenar a referência da foto
 
-### RF-02 - Leitura de QR Code e barcode da etiqueta
-- O sistema deve identificar automaticamente QR Codes e códigos de barras presentes na etiqueta antes de realizar o OCR.
-- A leitura do QR Code ou barcode deve priorizar a extração de identificadores únicos da encomenda, unidade, destinatário ou tracking.
-- O sistema deve reconhecer diferentes padrões de código, incluindo códigos lineares e matriciais, quando presentes na etiqueta.
-- O sistema deve armazenar o resultado da leitura do código juntamente com a imagem original.
+- O sistema deve aceitar fotos de etiquetas em formatos comuns, incluindo JPEG e PNG.
+- O sistema deve manter uma referência à imagem recebida para consulta e rastreabilidade, de acordo com a política de armazenamento definida para o MVP.
+- O sistema deve informar explicitamente quando o formato ou a imagem não puderem ser processados.
 
-### RF-03 - Processamento por OCR complementar
-- O sistema deve processar a imagem para extrair texto da etiqueta após a leitura do código.
-- O OCR deve identificar informações complementares como destinatário, remetente, unidade, tracking e transportadora.
-- O sistema deve utilizar a leitura do QR Code/barcode como insumo para confirmar, validar ou complementar os dados extraídos por OCR.
-- O sistema deve calcular o nível de confiança da leitura extraída.
+### RF-02 — Ler QR Code e códigos de barras
 
-### RF-04 - Validação da leitura de código e OCR
-- O sistema deve validar se os dados extraídos por QR Code, barcode e OCR têm nível mínimo de confiabilidade.
-- Quando a confiança for baixa, o sistema deve exigir confirmação manual.
-- O sistema deve preferir dados obtidos por QR Code ou barcode quando estes forem consistentes e válidos.
-- O sistema deve registrar a necessidade de intervenção humana quando houver inconsistência entre o código lido e o texto reconhecido pelo OCR.
-- O sistema deve rejeitar fotos ilegíveis, solicitando uma nova foto em vez de registrar dados incorretos.
+- O sistema deve tentar ler QR Codes e códigos de barras antes do OCR no processamento do servidor.
+- Quando presente e válido, o conteúdo do código deve ser usado como fonte prioritária de identificadores da encomenda, unidade, destinatário ou rastreamento.
+- A ausência de código legível não deve, por si só, impedir a tentativa de OCR.
+- O resultado da leitura deve permanecer associado ao processamento da imagem.
 
-### RF-05 - Registro da encomenda
-- O sistema deve criar o registro da encomenda com os dados validados.
-- A encomenda deve conter informações como unidade, destinatário, remetente, local de armazenamento e status.
-- O sistema deve impedir o registro de encomendas com dados incompletos ou inconsistentes.
-- Quando o QR Code/barcode identificar a unidade ou o destinatário, esse registro deve servir como referência para validar o fluxo de recebimento.
+### RF-03 — Extrair dados por OCR
 
-### RF-06 - Definição do local de armazenamento
-- O sistema deve permitir o cadastro do local onde a encomenda será guardada.
-- O local pode ser um armário, área de portaria, depósito ou outro espaço definido.
-- O sistema deve armazenar o histórico de alteração do local de armazenamento.
+- O sistema deve executar OCR complementar para extrair texto da etiqueta, incluindo, quando disponível, destinatário, remetente, unidade, código de rastreamento e transportadora.
+- O sistema deve registrar os campos extraídos e o indicador de confiança fornecido pelo mecanismo de leitura.
+- Para aplicar as regras de validação, o indicador de confiança deve ser representado em escala documentada de 0 a 100, em que 100 representa a confiança máxima informada pelo mecanismo. Essa escala não deve ser apresentada como probabilidade de acerto sem calibração experimental.
 
-### RF-07 - Notificação ao morador
-- O sistema deve enviar notificação ao morador sobre a chegada da encomenda.
-- O canal prioritário de notificação deve ser o WhatsApp.
-- O sistema deve incluir informações como unidade, local de retirada e fotos, quando necessárias.
+### RF-04 — Validar leituras e solicitar confirmação
 
-### RF-08 - Integração por webhook
-- O sistema deve disponibilizar webhooks para que clientes externos recebam notificações de eventos do domínio.
-- Os eventos podem incluir registro, notificação, retirada e expiração da encomenda.
-- A integração deve permitir comunicação com aplicativos condominiais já existentes.
+- O sistema deve verificar a consistência dos dados extraídos por código, OCR e cadastro de moradores/unidades antes do registro definitivo.
+- No fluxo previsto para o MVP, confiança de OCR inferior a 40% ou divergência entre fontes que afete a identificação da encomenda deve exigir confirmação ou correção pelo porteiro.
+- Se não houver código legível, o OCR pode fundamentar o registro quando os dados necessários forem suficientes, consistentes e validados.
+- Se a imagem estiver ilegível ou não houver dados suficientes após a confirmação, o sistema não deve registrar uma encomenda definitiva e deve solicitar nova foto ou correção.
+- A ausência de código, uma falha de OCR ou uma confirmação pendente deve ser registrada como resultado do processamento, sem resposta que indique sucesso de registro.
 
-### RF-09 - Consulta de status e histórico
-- O sistema deve permitir consultar o status atual da encomenda.
-- Deve existir consulta por unidade, morador, data ou código de rastreio.
-- O sistema deve manter histórico de eventos e ações realizadas no ciclo de vida da encomenda.
+### RF-05 — Registrar encomenda
 
-### RF-10 - Confirmação de retirada
-- O sistema deve permitir confirmar que o morador retirou a encomenda.
-- A confirmação deve registrar data, hora e, quando aplicável, a assinatura ou identidade do responsável.
-- A encomenda não deve poder ser notificada novamente após retirada.
+- O sistema deve criar o registro definitivo somente após validar os dados necessários, incluindo a associação a uma unidade e a um destinatário identificado conforme as regras do condomínio.
+- O registro deve conter, quando disponíveis e aplicáveis, unidade, destinatário, remetente, código de rastreamento, local de armazenamento, estado e referência à imagem.
+- Uma solicitação que aguarda confirmação pode ter um identificador de processamento pendente, mas não deve ser apresentada como encomenda definitivamente registrada.
+- O sistema deve registrar o estado inicial e o evento de registro da encomenda.
 
-### RF-11 - Lembretes e expiração
-- O sistema deve gerar lembretes para encomendas pendentes após determinado tempo.
-- O sistema deve marcar encomendas como expiradas quando não forem retiradas dentro do prazo estabelecido.
-- O sistema deve registrar eventos de expiração para auditoria.
+### RF-06 — Definir e alterar o local de armazenamento
 
-### RF-12 - Relatórios
-- O sistema deve permitir a geração de relatórios sobre encomendas recebidas, retiradas e pendentes.
-- O relatório deve suportar uso administrativo e de auditoria.
-- O sistema deve manter um histórico de dados para suporte à gestão condominial.
+- O sistema deve associar à encomenda um local de armazenamento válido.
+- O condomínio pode configurar um local padrão, utilizado quando o porteiro não informar outro local.
+- O sistema deve registrar alterações posteriores do local, preservando o local atual e o histórico da mudança.
 
-### RF-13 - Autenticação de acesso via API Key
-- O sistema deve permitir acesso por API Key para clientes integradores.
-- O acesso deve ser seguro e controlado por credenciais válidas.
-- O sistema deve rejeitar solicitações não autenticadas ou sem permissão.
+### RF-07 — Notificar o morador
 
-### RF-14 - Integração com aplicativo do condomínio
-- O sistema deve ser interoperável com aplicativos condominiais já existentes.
-- O sistema deve oferecer endpoints ou mecanismos de integração simples e documentados.
-- O sistema deve funcionar como backend de serviços e não como substituto de todo o sistema do condomínio.
+- Após o registro definitivo, o sistema deve solicitar o envio de uma notificação ao morador, prioritariamente por WhatsApp.
+- A mensagem deve incluir as informações necessárias à retirada, especialmente a unidade e o local de armazenamento.
+- O envio deve ser isolado por um adaptador para não acoplar as regras do domínio ao provedor.
+- O sistema deve registrar o estado da tentativa de envio. Falha ou indisponibilidade do provedor não deve desfazer o registro da encomenda nem ser apresentada como entrega confirmada.
+- Fotografias da encomenda não são obrigatórias na notificação; seu compartilhamento só deve ocorrer se houver necessidade definida e autorização correspondente.
 
-### RF-15 - Armazenamento e rastreabilidade
-- O sistema deve registrar a data e a hora de cada evento de negócio.
-- O sistema deve manter dados suficientes para auditoria e troubleshooting.
-- O sistema deve permitir rastrear cada etapa do processamento da encomenda, desde leitura do código até confirmação de retirada.
+### RF-08 — Publicar eventos por webhook
 
-### RF-16 - Entrada da foto por WhatsApp (canal A)
-- O sistema deve receber, por webhook do provedor de WhatsApp, as fotos enviadas pelo porteiro.
-- O sistema deve autorizar apenas números de WhatsApp previamente cadastrados e vinculados a um condomínio, e verificar a origem do webhook.
-- O sistema deve responder ao porteiro no mesmo chat com o resumo do registro ou o pedido de confirmação.
-- A integração com o provedor deve ficar atrás de um adaptador, de modo que as regras de negócio não dependam dele.
+- O sistema deve permitir configurar endpoints de webhook para clientes integradores autorizados.
+- Quando habilitado, deve publicar eventos de domínio, incluindo registro, notificação, retirada, expiração e alteração de local; falhas de OCR podem ser expostas como evento técnico, sem dados pessoais desnecessários.
+- O sistema deve registrar tentativas e resultados de entrega dos webhooks. A política de retentativa e identificação de eventos deve ser documentada.
+- Webhooks de saída não substituem o webhook de entrada usado pelo provedor de WhatsApp.
 
-### RF-17 - Cliente web de referência (PWA, canal B1)
-- O sistema deve disponibilizar uma página web instalável (PWA) como cliente de demonstração, com captura pela câmera do celular sem compressão.
-- A PWA deve orientar o enquadramento da etiqueta e tentar ler QR Code e código de barras no aparelho antes do envio.
-- A PWA deve permitir confirmar ou corrigir a leitura em um toque.
-- A PWA é um exemplo de integração e não substitui a interface do aplicativo do condomínio.
+### RF-09 — Consultar status e histórico
 
-### RF-18 - Integração mínima de aplicativos existentes (canal B2)
-- Um aplicativo existente deve conseguir enviar fotos com uma API Key e uma única chamada HTTP.
-- A documentação deve incluir exemplos mínimos (por exemplo, `curl` e Python).
+- O sistema deve permitir consultar o estado atual da encomenda e seu histórico de eventos por endpoints da API.
+- As consultas podem usar filtros por unidade, morador, período, estado ou código de rastreamento.
+- O sistema deve limitar os resultados aos dados do condomínio e às permissões do solicitante, sem revelar registros de terceiros não autorizados.
+- O histórico deve apresentar apenas etapas e ações efetivamente registradas.
 
-### RF-19 - Redução de esforço do porteiro
-- O sistema deve permitir definir um local de armazenamento padrão por condomínio.
-- A confirmação de leituras incertas deve poder ser feita por resposta curta (por exemplo, "SIM" ou o número da unidade).
-- O sistema deve aceitar um parâmetro opcional de unidade junto da foto.
-- O sistema deve aceitar várias fotos em sequência e informar um resumo dos registros.
+### RF-10 — Confirmar retirada
 
-### RF-20 - Cadastro mínimo
-- O sistema deve manter cadastro mínimo de porteiros autorizados, moradores e unidades, para fins de integração.
+- O sistema deve permitir que um ator autorizado confirme a retirada por um canal habilitado.
+- A confirmação deve atualizar o estado da encomenda e registrar data e hora; a identidade do responsável deve ser registrada quando disponível e autorizada.
+- Uma encomenda já retirada não deve receber nova confirmação de retirada nem uma nova notificação de chegada.
 
----
+### RF-11 — Lembrar ou expirar encomenda pendente
+
+- O sistema deve identificar encomendas não retiradas conforme a política de prazos configurada.
+- A política de referência prevê lembrete após 24 horas sem retirada e expiração após 48 horas; os prazos podem ser configurados por condomínio.
+- O sistema deve registrar lembretes, transições para expirada e falhas de notificação no histórico.
+- Esta funcionalidade está planejada para evolução após o MVP.
+
+### RF-12 — Gerar relatórios
+
+- O sistema deve fornecer, por API e para solicitantes autorizados, relatórios de encomendas recebidas, retiradas e pendentes com filtros definidos.
+- O relatório deve apoiar consultas administrativas e auditoria, sem pressupor uma interface ou dashboard.
+- Relatórios estão planejados para evolução após o MVP.
+
+### RF-13 — Autenticar e autorizar clientes por API Key
+
+- O sistema deve exigir credencial válida nas chamadas autenticadas à API.
+- Clientes devem ter acesso somente às operações e aos dados autorizados para o condomínio associado à credencial.
+- Solicitações sem credencial válida ou sem autorização devem ser rejeitadas.
+- API Keys são usadas nos canais B1 e B2; o canal A utiliza validação do webhook do provedor e autorização do número de WhatsApp cadastrado.
+
+### RF-14 — Documentar a API para integração
+
+- O sistema deve disponibilizar documentação técnica dos endpoints e contratos de dados, preferencialmente no formato OpenAPI.
+- A documentação deve indicar autenticação, entradas, respostas, erros e fluxos que exigem confirmação.
+- Devem ser incluídos exemplos mínimos de integração em `curl` e Python.
+
+### RF-15 — Manter rastreabilidade
+
+- O sistema deve registrar data e hora dos eventos relevantes, incluindo recebimento da foto, leituras, confirmação humana, registro, mudanças de local, notificações e retirada.
+- O sistema deve permitir relacionar cada encomenda às etapas e resultados que levaram ao registro.
+- Informações sensíveis, credenciais e conteúdo integral de imagens ou mensagens não devem ser incluídos em logs operacionais sem necessidade justificada.
+
+### RF-16 — Receber foto pelo WhatsApp (canal A)
+
+- O sistema deve receber mensagens e fotos por webhook do provedor de WhatsApp.
+- O sistema deve verificar a origem do webhook e aceitar registros apenas de números previamente cadastrados e vinculados a um condomínio.
+- O sistema deve responder no mesmo chat com o resumo do resultado ou com pedido curto de confirmação/nova foto.
+- A integração deve ficar atrás de um adaptador substituível.
+
+### RF-17 — Disponibilizar PWA de referência (canal B1)
+
+- O projeto deve disponibilizar uma PWA de demonstração para capturar e enviar a foto e apresentar o resultado da leitura para confirmação ou correção.
+- A PWA não deve aplicar compressão adicional à imagem capturada antes do envio.
+- A PWA deve usar HTTPS quando servida fora de ambiente local, para permitir acesso à câmera nos navegadores compatíveis.
+- As chamadas da PWA à API devem usar uma credencial provisionada pelo condomínio e com acesso restrito; não deve ser exigida criação de conta pessoal pelo porteiro.
+- A leitura executada no cliente pode auxiliar o fluxo, mas o servidor deve validar os dados antes do registro definitivo.
+- A PWA é um cliente de referência; painel de gestão e enquadramento guiado avançado não fazem parte do MVP.
+
+### RF-18 — Integrar aplicativo condominial existente (canal B2)
+
+- Um aplicativo condominial deve conseguir enviar uma foto por uma chamada HTTP autenticada com API Key.
+- A integração mínima deve usar o endpoint documentado de recebimento da foto e informar a unidade quando disponível.
+- O sistema deve devolver resultado explícito de registro concluído, confirmação pendente ou falha.
+
+### RF-19 — Reduzir o esforço do porteiro
+
+| Mecanismo | Requisito | Prioridade |
+|---|---|---|
+| Local padrão por condomínio | Usar local configurado quando o porteiro não indicar outro. | MVP |
+| Confirmação curta | Permitir confirmação ou correção com resposta simples no canal, quando suportado. | MVP |
+| Unidade junto da foto | Aceitar unidade como dado opcional para validar ou complementar a leitura. | MVP |
+| Rejeição de foto ilegível | Solicitar nova foto sem criar registro definitivo. | MVP; detalhado em RF-04 |
+| Várias fotos em sequência | Processar cada imagem e apresentar resumo individual dos resultados. | Evolução; não obrigatório no MVP |
+
+### RF-20 — Manter cadastro mínimo
+
+- O sistema deve permitir a integração dos dados mínimos de porteiros autorizados, moradores e unidades necessários à identificação e à autorização por condomínio.
+- O cadastro deve ser mantido por mecanismo autenticado de integração; não se pressupõe uma interface administrativa completa.
+- Dados inválidos ou conflitantes não devem substituir cadastros válidos sem validação.
 
 ## 3. Requisitos não funcionais
 
-### RNF-01 - Tempo de resposta
-- O processamento da encomenda deve ocorrer em tempo adequado para uso operacional em portaria.
-- O objetivo é reduzir o tempo de registro para menos de 30 segundos em cenários típicos.
-- A leitura do QR Code e barcode deve ocorrer em tempo quase imediato para acelerar o fluxo.
+### RNF-01 — Tempo de resposta
 
-### RNF-02 - Disponibilidade
-- O sistema deve ter alta disponibilidade, com metas de SLA compatíveis com ambiente de produção.
-- A solução deve ser robusta para picos de demanda em horários de maior fluxo.
+- Em cenários típicos de registro automático, o tempo entre o recebimento da foto pelo serviço e a criação do registro definitivo deve ser inferior a 30 segundos, conforme a meta M-04.
+- O tempo deve ser medido em testes de integração com conjunto de imagens definido. Fluxos que aguardam confirmação humana e indisponibilidades de serviços externos devem ser reportados separadamente.
 
-### RNF-03 - Segurança
-- O sistema deve proteger endpoints e dados sensíveis.
-- Comunicação e autenticação devem seguir boas práticas de segurança.
-- Dados de imagens e informações de moradores devem ser tratados com cuidado.
+### RNF-02 — Ambiente e disponibilidade do MVP
 
-### RNF-04 - Usabilidade
-- O fluxo deve ser simples para o porteiro, com poucas etapas e pouca exigência de digitação manual.
-- A experiência deve priorizar rapidez e simplicidade no uso em smartphone.
-- A leitura do código deve reduzir a necessidade de digitação e melhorar a velocidade do recebimento.
-- A interface com o usuário final deve ser entregue por WhatsApp, pelo aplicativo do condomínio ou pela PWA de referência, que é apenas um cliente de demonstração, e não por uma interface nativa da API.
-- Registrar uma encomenda deve exigir do porteiro apenas o envio da foto e, no máximo, uma confirmação curta.
-- O porteiro não deve precisar instalar aplicativo, criar conta ou digitar dados.
+- O MVP deve ser executável em ambiente controlado e reproduzível, conforme a configuração definida para demonstração e testes.
+- Não há meta de SLA, disponibilidade de produção ou atendimento a clientes reais definida neste trabalho.
 
-### RNF-05 - Escalabilidade
-- O sistema deve suportar aumento de volume de encomendas sem perda significativa de desempenho.
-- O processamento OCR e a fila de notificações devem se adaptar a picos de uso.
-- O módulo de leitura de QR Code e barcode deve ser escalável para grandes volumes.
+### RNF-03 — Segurança de acesso e dados
 
-### RNF-06 - Observabilidade
-- O sistema deve permitir o acompanhamento de erros, processamento e falhas de integração.
-- Logs e métricas devem apoiar manutenção e operação em produção.
-- O sistema deve registrar falhas de leitura de QR Code, barcode e OCR separadamente para análise.
+- As chamadas da API e da PWA fora de ambiente local devem usar HTTPS.
+- Credenciais devem ser protegidas e não podem ser devolvidas em respostas ou registradas em logs.
+- O sistema deve aplicar autenticação e autorização por canal, condomínio e operação, bem como validar a origem dos webhooks recebidos.
+- Arquivos recebidos devem ser validados quanto ao tipo e às condições de processamento antes de serem aceitos.
+- Dados de moradores e imagens devem ser acessíveis apenas a operações autorizadas e tratados conforme finalidade e necessidade.
 
-### RNF-07 - Documentação e integração
-- O sistema deve disponibilizar documentação técnica clara para desenvolvedores integradores.
-- A documentação deve facilitar a adoção por clientes e reduzir tempo de integração.
+### RNF-04 — Usabilidade e esforço
 
-### RNF-08 - Qualidade da imagem
-- O sistema deve medir o impacto da compressão de imagem sobre a leitura, comparando foto comprimida do WhatsApp, foto enviada como documento e captura pela PWA.
-- A PWA deve ser servida por HTTPS, requisito dos navegadores para uso da câmera.
+- Nos fluxos A e B1, o porteiro deve conseguir iniciar o registro enviando/capturando a foto e, quando necessário, realizar no máximo uma confirmação curta, conforme M-05.
+- O porteiro não deve precisar criar uma conta pessoal nem instalar um aplicativo adicional.
+- A credencial exigida nos canais autenticados deve ser provisionada pelo condomínio; a existência dessa credencial não deve ser confundida com criação de conta pessoal.
 
----
+### RNF-05 — Escalabilidade
 
-## 4. Regras de negócio relevantes
+- O MVP deve ser avaliado apenas no volume necessário à demonstração e ao conjunto de testes.
+- Escala para grandes volumes, filas de processamento e metas de produção ficam fora do MVP e devem ser avaliadas em evolução futura.
 
-- Uma encomenda só pode ser registrada com destinatário validado ou identificável.
-- A leitura de QR Code ou barcode deve ter prioridade na identificação do pacote antes do OCR complementar.
-- A confiança de OCR abaixo de um limite mínimo exige confirmação manual.
-- Quando o QR Code ou barcode for válido, o sistema deve preferir esse dado para validação do destinatário, unidade ou tracking.
-- O status da encomenda deve evoluir em sequência lógica.
-- Encomendas não retiradas em prazo definido devem gerenciar lembrete ou expiração.
-- O morador deve ser notificado prioritariamente por WhatsApp, sem exigir instalação de outro aplicativo.
-- Todos os canais de entrada devem usar o mesmo caso de uso de registro, de modo que as regras de negócio não dependam do canal.
-- No canal A, apenas números de WhatsApp cadastrados e vinculados a um condomínio podem registrar encomendas.
-- Fotos ilegíveis não geram registro; o sistema solicita nova foto.
-- O sistema deve funcionar como serviço de backend e não como produto completo de gestão condominial.
+### RNF-06 — Observabilidade e diagnóstico
 
----
+- O sistema deve registrar resultados de leitura de código e OCR separadamente, além de falhas de processamento, notificações e webhooks.
+- Logs e métricas devem apoiar diagnóstico sem expor API Keys, dados pessoais desnecessários ou conteúdo integral de imagens.
+- A cobertura das regras de negócio por testes deve ser reportada conforme M-08.
 
-## 5. Prioridade de requisitos
+### RNF-07 — Documentação e integração
 
-### Essenciais para o MVP
-- Receber foto da etiqueta.
-- Ler QR Code e barcode da etiqueta.
-- Extrair dados via OCR complementar.
-- Validar dados com baixa confiança.
-- Registrar encomenda.
-- Definir local de armazenamento.
-- Notificar morador.
-- Confirmar retirada.
-- Entrada da foto por API (canal B2) e pela PWA de referência (canal B1).
-- Entrada da foto por WhatsApp (canal A), com adaptador simulado nos testes.
-- Cadastro mínimo de porteiros, moradores e unidades.
-- Mecanismos de redução de esforço: local padrão, confirmação curta, parâmetro de unidade e rejeição de foto ilegível.
+- A documentação da API deve permitir que um desenvolvedor compreenda os endpoints e execute um exemplo mínimo de envio de foto.
+- O esforço de integração do canal B2 deve ser avaliado pelo exemplo de cliente definido em M-06.
 
-### Importantes para evolução
-- Webhooks e integrações externas.
-- Relatórios e histórico.
-- Lembretes e expiração.
-- Várias fotos em sequência com resumo.
-- Dashboard analítico.
-- Suporte a múltiplos condomínios e unidades.
+### RNF-08 — Avaliação da qualidade da leitura e da imagem
 
----
+- A avaliação deve usar um conjunto de etiquetas com gabarito conhecido e informar o acerto por campo (destinatário, unidade e rastreamento), a taxa de confirmação manual e a taxa de identificação incorreta, conforme M-01 a M-03.
+- O impacto da qualidade de imagem deve ser comparado usando as mesmas etiquetas capturadas/enviadas por WhatsApp como foto, WhatsApp como documento e PWA, conforme M-07.
+- Os resultados devem descrever o conjunto de imagens e as condições de teste; não devem generalizar para imagens ou ambientes não avaliados.
 
-## 6. Conclusão
+## 4. Regras de negócio
 
-Os requisitos levantados indicam um sistema focado em automação operacional, integração simples e baixa fricção para o porteiro e para o morador. O maior diferencial do produto está na combinação entre leitura de QR Code e barcode, OCR, registro inteligente da encomenda e notificação imediata, reduzindo tempo, erros e retrabalho.
+- Uma encomenda só pode ser registrada definitivamente quando houver destinatário e unidade validados conforme o cadastro do condomínio.
+- QR Code e códigos de barras são lidos antes do OCR no servidor; quando válidos e consistentes, são fontes prioritárias de identificadores.
+- Confiança OCR inferior a 40% ou divergência relevante entre fontes exige confirmação humana antes do registro definitivo.
+- Uma encomenda retirada não pode voltar a estado pendente nem receber nova notificação de chegada.
+- Os estados devem seguir transições válidas do ciclo de vida; falha de notificação não significa falha de registro.
+- Um código não legível não impede automaticamente o registro se os demais dados forem identificados e validados.
+- Foto ilegível ou dados não confirmados não geram encomenda definitiva.
+- Todos os canais de entrada usam o mesmo fluxo de negócio.
+- No canal A, apenas remetentes cadastrados e associados a um condomínio podem iniciar registros; nos canais B1 e B2, exige-se credencial provisionada e autorizada.
+- O morador deve ser notificado prioritariamente por WhatsApp, sem exigir instalação de novo aplicativo.
+- O serviço é backend de integração e não substitui o porteiro ou um sistema completo de gestão condominial.
 
-A API deve funcionar como backend de integração. O WhatsApp, o aplicativo do condomínio e a PWA de referência são os canais pelos quais a foto chega, e o WhatsApp também entrega a notificação ao morador.
+## 5. Priorização
 
----
+| Prioridade | Requisitos |
+|---|---|
+| **Essenciais para o MVP** | RF-01 a RF-10; RF-13 a RF-18; RF-19 (local padrão, confirmação curta, unidade opcional e rejeição de foto ilegível); RF-20. O canal A pode usar adaptador simulado nos testes. |
+| **Evolução após o MVP** | RF-11 (lembretes e expiração); RF-12 (relatórios); RF-19 (várias fotos em sequência). |
+| **Fora do escopo atual** | Dashboard, SDKs, SMS, filas de produção, suporte a grandes volumes, produção com clientes reais e gestão condominial completa. |
 
-## 7. Rastreabilidade com o Lean Inception
+## 6. Rastreabilidade com o Lean Inception v3
 
-Os requisitos derivam do Lean Inception ([1_lean_inception_v3.md](./1_lean_inception_v3.md)), que reúne a visão do produto, as personas (P-01 a P-04), as jornadas, o MVP, as métricas (M-01 a M-08) e os riscos (R-01 a R-10). Os identificadores das funcionalidades (F-xx) seguem a tabela abaixo.
+Os requisitos derivam do [Lean Inception v3](./1_lean_inception_v3.md). Os identificadores P-xx, F-xx e M-xx referem-se às personas, funcionalidades e métricas desse documento.
 
-| Requisito | Funcionalidade (Lean Inception) | Persona | Observação |
+| Requisito | Funcionalidade | Persona principal | Observação |
 |---|---|---|---|
-| RF-01 | F-01 | P-02 | Foto da etiqueta |
+| RF-01 | F-01 | P-02 | Recebimento e referência da foto |
 | RF-02 | F-02 | P-02 | QR Code e código de barras |
-| RF-03 | F-03 | P-02 | OCR e confiança |
-| RF-04 | F-04, F-23 | P-02 | Confirmação manual e rejeição de foto ilegível |
+| RF-03 | F-03 | P-02 | OCR e indicador de confiança |
+| RF-04 | F-04, F-23 | P-02 | Validação, confirmação e rejeição de foto ilegível |
 | RF-05 | F-05 | P-02, P-04 | Registro e ciclo de vida |
-| RF-06 | F-06, F-20 | P-02 | Local de armazenamento e local padrão |
+| RF-06 | F-06, F-20 | P-02 | Local e local padrão |
 | RF-07 | F-07 | P-03 | Notificação por WhatsApp |
-| RF-08 | F-08 | P-01 | Webhooks |
-| RF-09 | F-09 | P-04 | Consulta e histórico |
-| RF-10 | F-10 | P-03 | Confirmação de retirada |
+| RF-08 | F-08 | P-01 | Webhooks de saída |
+| RF-09 | F-09 | P-04 | Consulta, status e histórico |
+| RF-10 | F-10 | P-02, P-03 | Confirmação de retirada |
 | RF-11 | F-11 | P-03, P-04 | Lembrete e expiração |
 | RF-12 | F-12 | P-04 | Relatórios |
-| RF-13 | F-13 | P-01 | API Key |
-| RF-14 | F-14 | P-01 | Documentação OpenAPI |
-| RF-15 | F-05, F-09 | P-04 | Rastreabilidade |
+| RF-13 | F-13 | P-01 | API Key e autorização |
+| RF-14 | F-14 | P-01 | Documentação OpenAPI e exemplos |
+| RF-15 | F-05, F-09, F-13 | P-01, P-04 | Rastreabilidade e diagnóstico |
 | RF-16 | F-15 | P-02 | Canal A |
-| RF-17 | F-16, F-25 | P-02 | Canal B1 |
+| RF-17 | F-16 | P-02 | PWA de referência; F-25 (enquadramento guiado e leitura local) não é obrigatório no MVP |
 | RF-18 | F-14 | P-01 | Canal B2 |
-| RF-19 | F-20 a F-24 | P-02 | Redução de esforço |
+| RF-19 | F-20 a F-24 | P-02 | Redução de esforço, com prioridade explicitada acima |
 | RF-20 | F-17 | P-01 | Cadastro mínimo |
 
-As métricas de validação definidas no Lean Inception se relacionam aos requisitos não funcionais: M-01 a M-03 (qualidade da leitura), M-04 (RNF-01), M-05 e M-06 (RNF-04), M-07 (RNF-08) e M-08 (cobertura de regras de negócio por testes).
+As métricas M-01, M-02, M-03 e M-07 relacionam-se ao RNF-08; M-04 ao RNF-01; M-05 ao RNF-04; M-06 ao RNF-07; e M-08 ao RNF-06.
 
-Os diagramas do fluxo de cada canal, da decisão de confiança e do ciclo de vida da encomenda estão no Lean Inception (FIG-03 a FIG-06 e FIG-08).
+## 7. Decisões de coerência e pontos ainda abertos
 
+- A priorização segue o Lean Inception v3: webhooks e consulta de histórico são essenciais; relatórios, lembretes/expiração e processamento de várias fotos ficam para evolução.
+- A leitura executada no servidor é a fonte autoritativa. Leitura de código no cliente pode auxiliar, mas não é obrigatória no MVP; enquadramento guiado avançado fica fora do MVP.
+- O limiar adotado é confiança de OCR abaixo de 40% ou divergência relevante, situações que exigem confirmação. A escala do indicador é de 0 a 100.
+- Os prazos de referência são lembrete após 24 horas e expiração após 48 horas, ambos configuráveis.
+- A medição do RNF-08 compara os canais definidos na métrica M-07. O canal B2 pode ter qualidade variável conforme o aplicativo integrador e deve ser avaliado separadamente se incluído no experimento.

@@ -9,7 +9,7 @@ Há três canais de entrada da foto, todos direcionados ao mesmo fluxo de proces
 | Canal | Cliente de entrada | Interação principal |
 |---|---|---|
 | A | WhatsApp, por meio do provedor integrado | O porteiro envia a foto e recebe a resposta no mesmo chat. |
-| B1 | PWA de referência | O porteiro captura a imagem, pode conferir a leitura no aparelho e envia a foto. |
+| B1 | PWA de referência | O porteiro captura a imagem, pode conferir a leitura e envia a foto com credencial provisionada pelo condomínio. |
 | B2 | Aplicativo condominial existente | O cliente envia a foto à API com uma API Key e uma chamada HTTP. |
 
 O WhatsApp também é o canal prioritário para notificar o morador. Essa notificação é diferente dos webhooks de saída, que comunicam eventos da RecebeAPI a sistemas integradores. Nos casos de uso a seguir, “sistema” designa a RecebeAPI e “cliente externo” designa a aplicação que a integra.
@@ -42,10 +42,10 @@ Inicia verificações periódicas de encomendas pendentes para lembretes e expir
 - Os três canais de entrada devem acionar o mesmo fluxo de negócio para processar e registrar a encomenda.
 - Imagens aceitas incluem formatos comuns, como JPEG e PNG. A imagem deve permanecer referenciada para consulta conforme as regras de armazenamento do sistema.
 - A leitura de QR Code e códigos de barras é tentada antes do OCR complementar. Os dados obtidos são validados antes do registro.
-- Dados ausentes, inconsistentes ou com confiança insuficiente exigem confirmação manual; uma imagem ilegível não gera uma encomenda.
+- Confiança de OCR inferior a 40%, divergência relevante ou dados inconsistentes exigem confirmação manual; uma imagem ilegível não gera uma encomenda definitiva.
 - O sistema deve utilizar o local padrão configurado para o condomínio quando disponível; na ausência dele, o local deve ser informado no fluxo.
 - Operações e eventos relevantes devem ser registrados com data e hora para rastreabilidade.
-- A API Key é exigida dos clientes integradores conforme as permissões concedidas. No canal WhatsApp, o remetente deve estar previamente cadastrado e vinculado a um condomínio, e a origem do webhook deve ser verificada.
+- A credencial provisionada pelo condomínio é exigida nos canais B1 (PWA) e B2 (aplicativo integrado). No canal WhatsApp, o remetente deve estar previamente cadastrado e vinculado a um condomínio, e a origem do webhook deve ser verificada.
 
 ## 4. Casos de uso
 
@@ -109,10 +109,12 @@ Inicia verificações periódicas de encomendas pendentes para lembretes e expir
 **Ator principal:** Porteiro\
 **Ator de apoio:** PWA de referência
 
+**Pré-condição:** A PWA utiliza credencial de acesso provisionada pelo condomínio; o porteiro não precisa criar uma conta pessoal.
+
 **Fluxo principal:**
-1. O porteiro abre a PWA e inicia a captura da etiqueta pela câmera.
-2. A PWA orienta o enquadramento e tenta ler QR Code ou código de barras no aparelho.
-3. Quando houver leitura, a PWA apresenta os dados para confirmação ou correção em uma interação simples.
+1. O porteiro abre a PWA e inicia a captura da etiqueta pela câmera; a PWA não aplica compressão adicional antes do envio.
+2. A PWA captura a imagem e pode tentar ler QR Code ou código de barras no aparelho.
+3. Quando houver leitura, a PWA apresenta os dados para confirmação ou correção em uma interação simples. A leitura feita no servidor é a fonte autoritativa.
 4. O porteiro confirma ou corrige os dados apresentados e envia a foto.
 5. A PWA encaminha a foto e, quando disponível, os dados confirmados à RecebeAPI.
 6. A RecebeAPI executa o UC-01 e retorna o resultado à PWA.
@@ -160,7 +162,7 @@ Inicia verificações periódicas de encomendas pendentes para lembretes e expir
 5. Se os dados necessários forem consistentes, o fluxo prossegue para o registro.
 
 **Fluxos alternativos e exceções:**
-- **A1 — Confiança abaixo do limite definido ou divergência entre fontes:** o sistema pede ao porteiro que confirme ou corrija os campos relevantes.
+- **A1 — Confiança de OCR inferior a 40% ou divergência relevante entre fontes:** o sistema pede ao porteiro que confirme ou corrija os campos relevantes.
 - **A2 — Porteiro confirma ou corrige os dados:** o sistema registra a confirmação e prossegue para o UC-01.
 - **A3 — Porteiro não consegue validar ou dados permanecem incompatíveis:** o sistema não registra a encomenda e informa a necessidade de nova análise.
 - **A4 — Nenhuma fonte fornece dados suficientes:** o sistema solicita outra foto ou os dados mínimos para identificação, sem criar um registro definitivo.
@@ -274,7 +276,7 @@ Inicia verificações periódicas de encomendas pendentes para lembretes e expir
 **Fluxos alternativos e exceções:**
 - **A1 — Encomenda já retirada ou expirada:** o sistema não envia lembrete nem repete a transição de estado.
 - **A2 — Envio do lembrete falha:** a falha é registrada sem alterar indevidamente o estado da encomenda.
-- **A3 — Prazo não configurado:** o sistema não presume um prazo; a política deve ser definida na configuração do condomínio ou do serviço.
+- **A3 — Prazos não configurados:** o sistema usa os prazos de referência do projeto (lembrete em 24 horas e expiração em 48 horas), salvo configuração explícita do condomínio.
 
 **Pós-condição:** Lembretes, expiração e falhas relacionadas ficam registrados no histórico.
 
@@ -376,12 +378,12 @@ Inicia verificações periódicas de encomendas pendentes para lembretes e expir
 
 Os requisitos identificam como essenciais para o MVP o recebimento e processamento da foto, a leitura de códigos, o OCR complementar, a confirmação de dados incertos, o registro, a definição do local, a notificação e a confirmação de retirada. Os canais B1 (PWA de referência) e B2 (API para aplicativos existentes) também estão entre as prioridades. O canal A (WhatsApp) está previsto com adaptador simulado nos testes.
 
-Consulta de histórico, webhooks, lembretes e expiração, relatórios e processamento em sequência são tratados como evolução nos requisitos do projeto. O cadastro mínimo permanece entre os requisitos essenciais; ampliações além dos dados necessários à identificação devem respeitar a priorização do projeto.
+Consulta de status e histórico e webhooks fazem parte dos requisitos essenciais do MVP. Lembretes e expiração, relatórios e processamento em sequência são evolução após o MVP. O cadastro mínimo permanece entre os requisitos essenciais; ampliações além dos dados necessários à identificação devem respeitar a priorização do projeto.
 
 ## 7. Observações para detalhamento posterior
 
 - Definir como serão configurados os prazos de lembrete e expiração e quais são as transições de estado permitidas.
-- Definir os limites de confiança para códigos e OCR com base em avaliação experimental; os casos de uso não fixam percentuais sem validação.
+- Aplicar a regra de confirmação prevista nos requisitos: confiança de OCR inferior a 40% ou divergência relevante exige confirmação; a escala usada é de 0 a 100.
 - Especificar a política de reenvio de notificações e webhooks, bem como a identificação de eventos duplicados.
 - Definir os perfis e permissões de consulta, cadastro e operação por canal.
 - Definir a interface de manutenção do cadastro mínimo e a política de retenção das imagens e dos eventos.

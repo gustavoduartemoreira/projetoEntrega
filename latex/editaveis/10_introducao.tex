@@ -1,8 +1,87 @@
 \chapter[Introdução]{Introdução}
+\label{cap:introducao}
 
-% Este documento apresenta considerações gerais e preliminares relacionadas 
-% à redação de relatórios de Projeto de Graduação da Faculdade de Ciências e Tecnologias em Engenharia
-% (FCTE). São abordados os diferentes aspectos sobre a estrutura do trabalho, 
-% uso de programas de auxilio a edição, tiragem de cópias, encadernação, etc.
+Este capítulo apresenta a Contextualização do domínio para o qual este trabalho contribui: o recebimento de encomendas na portaria de condomínios residenciais e comerciais. São destacados os principais aspectos do processo atual, desde a chegada do pacote até a sua retirada pelo morador, e as dificuldades enfrentadas pelos funcionários da portaria. Na sequência, apresenta-se a Justificativa para a realização do trabalho, com foco no desenvolvimento do RecebeAPI, uma API REST que registra encomendas a partir da fotografia da etiqueta e notifica os moradores. Em seguida, são apresentadas as Questões de Pesquisa e Desenvolvimento que orientam o trabalho e a especificação dos Objetivos, identificando o Objetivo Geral e os Objetivos Específicos. Por fim, descreve-se a Organização da Monografia, explicando a estrutura dos capítulos.
 
-% Este template é uma adaptação do ABNTeX2\footnote{\url{https://github.com/abntex/abntex2/}}.
+\section{Contextualização}
+
+A mudança na forma de consumo da população, com o aumento das compras online, gera um impacto significativo no volume de encomendas recebidas nos condomínios, tornando esse recebimento uma atividade cotidiana nos condomínios.
+De acordo com o relatório NuvemCommerce 2026, com dados da Associação Brasileira de Comércio Eletrônico (ABComm), o \textit{e-commerce} brasileiro teve um crescimento contínuo em 2025, em seu oitavo ano consecutivo de expansão, com projeção de faturamento de R\$~235 bilhões, aproximadamente 15\% a mais que em 2024. No mesmo período, o setor contou com 94 milhões de consumidores ativos, 3 milhões a mais que no ano anterior, e 435 milhões de pedidos realizados \textit{on-line}, um aumento de 5\% \cite[p.~6]{nuvemcommerce2026}. Como grande parte dessas compras evoluem para entregas físicas, o volume de entregas realizadas em condomínios deve acompanhar esse crescimento.
+Como por questões de logísticas, de segurança além de regras condominiais, não é possível que os funcionários das transportadoras realizem a entrega diretamente. Uma vez que as encomendas são recebidas na portaria, que passa a ser responsável por elas até a retirada pelo morador. 
+% Nesse momento, ocorre uma transferência de responsabilidade: o pacote deixa de estar sob a guarda da transportadora e passa a ser custodiado pelo condomínio.
+
+Em muitos condomínios, esse recebimento ainda é realizado de forma manual. O funcionário da portaria precisa ler a etiqueta, identificar o destinatário e a unidade, registrar os dados em um livro, planilha ou sistema e avisar o morador individualmente, muitas vezes pelo interfone ou aplicativo de mensagens. Esse processo adiciona mais uma atribuição ao funcionário da portaria, como o controle de acesso de visitantes e prestadores de serviço, e pode se tornar mais crítico em horários de pico ou em datas comerciais com grande volume de entregas.
+
+As etiquetas das encomendas, por sua vez, já contêm grande parte da informação necessária ao registro. Códigos de barras e QR Codes carregam identificadores estruturados, e o texto impresso traz o nome do destinatário, o endereço e o complemento com a unidade. Contudo, essas informações seguem formatos distintos conforme a transportadora ou a plataforma de venda, e a fotografia pode apresentar baixa iluminação, reflexos, dobras ou enquadramento inadequado. Desta forma, a automação do registro depende da combinação de técnicas de visão computacional, leitura de códigos e reconhecimento óptico de caracteres (OCR), diminuindo a validação humana reduzindo o trabalho do funcionário do condomínio.
+
+Existem soluções comerciais voltadas à gestão de encomendas em condomínios \cite{minhaencomenda2026,encomendasapp2026}, mas elas são, em geral, oferecidas como produtos completos, com interface e fluxo próprios. Condomínios que já utilizam um aplicativo de gestão, ou portarias que preferem canais já conhecidos, como o WhatsApp, encontram menos opções para incorporar a automação do recebimento ao seu ambiente atual.
+
+Nesse contexto, a oportunidade de uma solução tecnológica proposta como serviço que pode ser integrado à outros sistemas, capaz de receber a fotografia da etiqueta por diferentes canais, identificar os dados da encomenda, solicitar a confirmação do porteiro e notificar o morador, reduzindo o esforço da portaria e os erros do registro manual.
+
+\section{Justificativa}
+
+Conforme exposto na contextualização, o registro manual de encomendas está sujeito a erros de transcrição, atrasos na comunicação com os moradores, dificuldade de consulta ao histórico e, em casos mais graves, extravio de pacotes. Como o condomínio assume a guarda da encomenda ao recebê-la, falhas nesse processo afetam a relação entre moradores, funcionários e administração. A automação busca reduzir o tempo de registro, os erros de digitação e as ocorrências de extravio e agilizar a comunicação com os moradores.
+
+Do ponto de vista de implementação, a escolha por uma API REST permite que a solução seja incorporada a aplicativos condominiais já existentes com pouco esforço adicional, em vez de exigir a adoção de um novo sistema de gestão. Complementarmente, a disponibilização de uma \textit{Progressive Web App} (PWA) e de um canal pelo WhatsApp permite que a portaria utilize o serviço sem instalar nenhum aplicativo, bastando enviar a foto da etiqueta e, quando necessário, confirmar os dados sugeridos.
+
+Do ponto de vista acadêmico, o trabalho aplica o \textit{Domain-Driven Design} (DDD) \cite{evans2003} a um domínio real e reúne visão computacional, leitura de códigos, OCR, integração de sistemas e arquitetura de software. A modelagem orientada ao domínio permite estabelecer com clareza os limites do problema e isolar as regras do negócio das tecnologias utilizadas. Com isso, mecanismos de identificação, como um novo motor de OCR ou um modelo de Inteligência Artificial (IA) para leitura de documentos, canais de entrada e provedores de notificação podem ser substituídos ou combinados sem alterar as regras centrais do recebimento. Essa característica é relevante diante da rápida evolução das ferramentas de reconhecimento de imagens, pois permite que o serviço incorpore novas tecnologias e compare seu desempenho sobre um mesmo fluxo de negócio. Um maior detalhamento sobre esses conceitos será apresentado no Referencial Teórico.
+
+\section{Questões de Pesquisa e Desenvolvimento}
+
+Considerando o objetivo principal deste trabalho, buscou-se responder às seguintes questões:
+
+\begin{itemize}
+	\item \textbf{QP1:} É possível registrar uma encomenda a partir da fotografia da etiqueta, combinando a leitura de códigos de barras e QR Codes com OCR, de forma a reduzir a digitação manual e o esforço do porteiro?
+	\item \textbf{QP2:} Como o DDD pode ser aplicado para delimitar o domínio do recebimento de encomendas e isolar os mecanismos de identificação, os canais de entrada e as notificações, permitindo substituí-los sem alterar as regras de negócio?
+	\item \textbf{QP3:} É possível disponibilizar um único fluxo de negócio, exposto por uma API REST, que atenda a diferentes canais de entrada, como WhatsApp, PWA e aplicativos condominiais existentes, e notifique o morador rapidamente?
+\end{itemize}
+
+\section{Objetivos}
+
+Com o intuito de responder às questões apresentadas anteriormente, este trabalho busca cumprir o Objetivo Geral e os Objetivos Específicos detalhados a seguir.
+
+\subsection{Objetivo Geral}
+
+Desenvolver uma API REST, com arquitetura baseada em DDD, que automatize o recebimento de encomendas em condomínios, registrando-as a partir de uma fotografia da etiqueta com o mínimo de esforço do porteiro, recebida por WhatsApp, por uma PWA de referência ou por um aplicativo de condomínio existente, e notificando os moradores por WhatsApp.
+
+\subsection{Objetivos Específicos}
+
+Visando atingir o Objetivo Geral, os Objetivos Específicos foram organizados em três vieses, conforme segue:
+
+\begin{itemize}
+	\item \textbf{Objetivos Específicos de viés Teórico:}
+	\begin{enumerate}
+		\item Estudar técnicas de visão computacional, leitura de códigos de barras e QR Codes e OCR aplicáveis à identificação de etiquetas de encomendas;
+		\item Estudar os conceitos do DDD e de integração de sistemas por APIs REST e \textit{webhooks}, bem como os aspectos de segurança e proteção de dados envolvidos; e
+		\item Investigar soluções e trabalhos relacionados à gestão de encomendas, identificando lacunas e oportunidades.
+	\end{enumerate}
+
+	\item \textbf{Objetivos Específicos de viés Prático:}
+	\begin{enumerate}
+		\item Levantar os requisitos funcionais e não funcionais a partir do Lean Inception e do problema da portaria;
+		\item Modelar o domínio com DDD, definindo contextos delimitados, entidades, objetos de valor, agregados e eventos de domínio;
+		\item Implementar o processamento das imagens, com leitura de QR Codes e códigos de barras e OCR, incluindo a validação por nível de confiança, por meio de interfaces que permitam substituir ou acrescentar mecanismos de identificação;
+		\item Implementar os três canais de entrada da foto: WhatsApp, PWA de referência e integração por API para aplicativos existentes;
+		\item Integrar o envio de notificações ao morador por WhatsApp, por meio de um adaptador substituível;
+		\item Desenvolver os \textit{endpoints} para o gerenciamento das encomendas e disponibilizar \textit{webhooks} para integração com aplicações condominiais; e
+		\item Avaliar a solução por meio de métricas de qualidade da leitura, de desempenho e de esforço do porteiro.
+	\end{enumerate}
+
+	\item \textbf{Objetivos Específicos de viés Documental:}
+	\begin{enumerate}
+		\item Documentar o processo de desenvolvimento, incluindo os requisitos, as decisões de arquitetura, a modelagem do domínio, as tecnologias e as metodologias utilizadas, e disponibilizar a especificação da API no padrão OpenAPI.
+	\end{enumerate}
+\end{itemize}
+
+\section{Organização da Monografia}
+
+O presente trabalho de conclusão de curso está organizado em capítulos, conforme descrito a seguir:
+
+\begin{itemize}
+	\item \textbf{Capítulo 2 -- Referencial Teórico e Trabalhos Relacionados:} apresenta a fundamentação teórica do trabalho, abordando o contexto do recebimento de encomendas, códigos de barras, visão computacional, OCR, APIs REST, segurança, proteção de dados e DDD, além de soluções e estudos relacionados;
+	\item \textbf{Capítulo 3 -- Suporte Tecnológico:} detalha as ferramentas e tecnologias utilizadas no desenvolvimento do trabalho;
+	\item \textbf{Capítulo 4 -- Proposta de Trabalho:} descreve o RecebeAPI, seu escopo, os canais de entrada da foto e os requisitos;
+	\item \textbf{Capítulo 5 -- Metodologia:} expõe o plano metodológico que guia a elaboração do trabalho, abrangendo o processo de desenvolvimento, a definição do produto com o Lean Inception e as etapas da pesquisa;
+	\item \textbf{Capítulo 6 -- Resultados:} apresenta os resultados alcançados no desenvolvimento e na avaliação da solução; e
+	\item \textbf{Capítulo 7 -- Conclusão:} apresenta as considerações finais do trabalho, os objetivos alcançados e as propostas para trabalhos futuros.
+\end{itemize}

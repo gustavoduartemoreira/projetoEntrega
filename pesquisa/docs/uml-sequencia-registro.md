@@ -1,64 +1,44 @@
-# Diagrama UML de sequência — Registro por foto
+# Diagrama de sequência — Registro de encomenda por foto
 
-O diagrama mostra as variantes de entrada e a sequência comum de validação. A PWA pode pré-ler códigos localmente, mas os dados enviados são novamente validados pelo backend. Se for necessária confirmação, o canal de origem mantém a interação pendente.
+Para deixar o fluxo mais claro, este diagrama mostra apenas o caminho do porteiro: enviar a foto, validar a leitura, registrar e notificar. Os canais WhatsApp, PWA e aplicativo integrado são agrupados como “Canal de entrada”; a autenticação específica de cada canal foi omitida para focar no processamento principal.
 
 ```mermaid
 sequenceDiagram
     actor Porteiro
-    participant Canal as WhatsApp / PWA / App do condomínio
+    participant Canal as Canal de entrada
     participant API as RecebeAPI
-    participant Codigo as Leitor de QR/barcode
-    participant OCR as Serviço OCR
+    participant Leitor as Leitor de códigos e OCR
     participant Cadastro as Cadastro de moradores/unidades
-    participant Repo as Repositório de encomendas
-    participant Notif as Adaptador de notificação
-    participant Morador
+    participant Banco as Persistência
+    participant WhatsApp as Provedor WhatsApp
+    actor Morador
 
-    alt Canal A — WhatsApp
-        Porteiro->>Canal: Envia foto
-        Canal->>API: Webhook com foto e remetente
-        API->>API: Validar origem do webhook e porteiro cadastrado
-    else Canal B1 — PWA
-        Porteiro->>Canal: Captura foto e confirma pré-leitura
-        Canal->>API: Envia foto e dados opcionais
-    else Canal B2 — Aplicativo existente
-        Canal->>API: POST foto + API Key (+ unidade opcional)
-        API->>API: Autenticar e autorizar cliente
+    Porteiro->>Canal: Envia foto da etiqueta
+    Canal->>API: Encaminha foto e unidade opcional
+    API->>Leitor: Ler códigos e extrair texto
+    Leitor-->>API: Dados lidos e confiança
+    API->>Cadastro: Validar destinatário e unidade
+    Cadastro-->>API: Resultado da validação
+
+    opt Leitura incerta ou divergente
+        API-->>Canal: Solicita confirmação ou correção
+        Canal-->>Porteiro: Apresenta os dados para conferência
+        Porteiro->>Canal: Confirma ou corrige os dados
+        Canal->>API: Envia os dados confirmados
+        API->>Cadastro: Valida os dados corrigidos
+        Cadastro-->>API: Resultado da validação
     end
 
-    API->>Codigo: Decodificar QR Code e códigos de barras
-    Codigo-->>API: Conteúdo decodificado ou ausência de leitura
-    API->>OCR: Extrair texto da etiqueta
-    OCR-->>API: Campos extraídos e indicadores de confiança
-    API->>Cadastro: Validar unidade e destinatário
-    Cadastro-->>API: Correspondências e consistência
-
-    alt Dados completos, consistentes e confiáveis
-        API->>Repo: Persistir encomenda, imagem referenciada e eventos
-        Repo-->>API: Identificador e registro criado
-        API->>Notif: Solicitar notificação de chegada
-        Notif->>Morador: Enviar mensagem com local de retirada
-        Morador-->>Notif: Resultado de entrega (quando fornecido)
-        Notif-->>API: Estado da tentativa
-        API->>Repo: Registrar resultado da notificação
-        API-->>Canal: Retornar resumo do registro
-    else Baixa confiança, divergência ou dados incompletos
-        API-->>Canal: Solicitar confirmação/correção; não finalizar registro
-        Canal-->>Porteiro: Apresentar dados pendentes
-        Porteiro->>Canal: Confirma ou corrige os dados
-        Canal->>API: Enviar confirmação associada à solicitação pendente
-        API->>Cadastro: Validar dados corrigidos
-        Cadastro-->>API: Resultado da validação
-        alt Confirmação válida
-            API->>Repo: Persistir encomenda e histórico de confirmação
-            Repo-->>API: Identificador e registro criado
-            API->>Notif: Solicitar notificação de chegada
-            Notif->>Morador: Enviar mensagem com local de retirada
-            Notif-->>API: Estado da tentativa
-            API->>Repo: Registrar resultado da notificação
-            API-->>Canal: Retornar resumo do registro
-        else Dados ainda inválidos
-            API-->>Canal: Informar que o registro não foi concluído
-        end
+    alt Dados válidos e confirmados
+        API->>Banco: Registra encomenda e histórico
+        Banco-->>API: Confirma registro
+        API->>WhatsApp: Solicita notificação com local
+        WhatsApp-->>API: Resultado do envio
+        WhatsApp->>Morador: Notifica chegada da encomenda
+        API-->>Canal: Retorna resumo do registro
+    else Dados inválidos ou imagem ilegível
+        API-->>Canal: Informa que não houve registro e solicita correção ou nova foto
     end
 ```
+
+O recebimento da notificação pelo morador depende do resultado informado pelo provedor. Uma falha de envio não desfaz o registro da encomenda.
