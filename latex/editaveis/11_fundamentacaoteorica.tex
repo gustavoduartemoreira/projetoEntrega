@@ -132,6 +132,42 @@ A Figura~\ref{fig:arquitetura_camadas} adapta essa organização à proposta do 
 \fonte{Adaptado de \citeonline[cap.~4]{evans2003}.}
 \end{figure}
 
+\subsubsection{Componentes orientados ao domínio no RecebeAPI}
+
+\citeonline[p.~18]{vernon2024} apresenta uma organização em que o modelo de domínio é apoiado por serviços de aplicação e por mecanismos de interação com recursos externos. Com base nessa ideia, a Figura~\ref{fig:componentes_recebeapi} apresenta uma proposta de organização para o RecebeAPI. Os canais utilizam pontos de entrada da aplicação, que coordena os casos de uso e consulta o modelo de domínio. Para as operações técnicas, a aplicação recorre a mecanismos de leitura, persistência e comunicação, que podem ser acessados por contratos independentes de suas implementações.
+
+As setas representam interações entre componentes, não a ordem de execução do registro nem necessariamente a direção das dependências de código. Diferentemente da dependência direta entre domínio e infraestrutura ilustrada na Figura~\ref{fig:arquitetura_camadas}, nesta proposta o modelo de domínio é mantido independente das implementações técnicas. O banco de dados e a comunicação são responsabilidades distintas da identificação de etiquetas; seu posicionamento na figura não indica que sejam executados ao mesmo tempo que a leitura. A sequência principal do registro é apresentada na Figura~\ref{fig:fluxo_registro_ddd}.
+
+\begin{figure}[htbp]
+\centering
+\caption{Componentes propostos para o RecebeAPI orientado ao domínio.}
+\label{fig:componentes_recebeapi}
+\begin{tikzpicture}[
+    principal/.style={draw, align=center, text width=5cm, minimum height=1.05cm, font=\small},
+    recurso/.style={draw, align=center, text width=3.4cm, minimum height=1.05cm, font=\footnotesize},
+    >=Stealth
+]
+    \node[principal] (canais) at (0,0) {\textbf{Canais}\\ WhatsApp, PWA e sistemas integradores};
+    \node[principal] (interface) at (0,-2) {\textbf{Pontos de entrada}\\ API REST e integração com WhatsApp};
+    \node[principal] (aplicacao) at (0,-4) {\textbf{Aplicação}\\ Coordenação dos casos de uso};
+    \node[principal] (dominio) at (0,-6) {\textbf{Modelo de domínio}\\ Encomenda, unidade e regras de negócio};
+    \node[recurso] (leitura) at (5.4,-2) {\textbf{Leitura de etiquetas}\\ Códigos e OCR};
+    \node[recurso] (persistencia) at (5.4,-4) {\textbf{Persistência}\\ Banco de dados};
+    \node[recurso] (comunicacao) at (5.4,-6) {\textbf{Comunicação}\\ Notificações e \textit{webhooks}};
+    \draw[dashed] (-3,-6.9) rectangle (7.5,-0.85);
+    \node[fill=white, font=\footnotesize] at (5.2,-0.85) {RecebeAPI -- proposta};
+    \draw[->] (canais) -- (interface);
+    \draw[->] (interface) -- (aplicacao);
+    \draw[->] (aplicacao) -- (dominio);
+    \draw (aplicacao.east) -- (3,-4);
+    \draw (3,-2) -- (3,-6);
+    \draw[->] (3,-2) -- (leitura.west);
+    \draw[->] (3,-4) -- (persistencia.west);
+    \draw[->] (3,-6) -- (comunicacao.west);
+\end{tikzpicture}
+\fonte{Elaborado pelo autor com base em \citeonline[p.~18]{vernon2024}.}
+\end{figure}
+
 \subsubsection{Fluxo de registro orientado ao domínio}
 
 A organização em camadas pode ser complementada pela representação do fluxo de registro de uma encomenda. Nessa proposta, a aplicação coordena as operações, enquanto o modelo de domínio expressa os conceitos e as regras do recebimento. Os mecanismos de leitura, armazenamento e comunicação são recursos de infraestrutura, cuja implementação não deve determinar as regras de negócio \cite[cap.~4]{evans2003}.
@@ -150,12 +186,12 @@ As setas representam a sequência geral do registro, e não dependências de có
     >=Stealth
 ]
     \node[etapa] (entrada) at (0,0) {\textbf{Entrada da fotografia}\\ WhatsApp, PWA ou sistema integrador};
-    \node[etapa] (leitura) at (0,-1.5) {\textbf{Identificação da etiqueta -- infraestrutura}\\ Leitura de códigos seguida de OCR complementar};
-    \node[etapa] (validacao) at (0,-3) {\textbf{Validação -- aplicação e domínio}\\ Verificação dos dados e das regras de recebimento};
-    \node[confirmacao] (confirmacao) at (6,-3) {\textbf{Quando necessário}\\ Confirmação ou correção e nova validação};
-    \node[etapa] (registro) at (0,-4.8) {\textbf{Registro -- aplicação e domínio}\\ Registro da encomenda com dados válidos};
-    \node[etapa] (persistencia) at (0,-6.3) {\textbf{Persistência -- infraestrutura}\\ Armazenamento do registro no banco de dados};
-    \node[etapa] (comunicacao) at (0,-7.8) {\textbf{Comunicação -- infraestrutura}\\ Notificação ao morador e \textit{webhooks} aos integradores};
+    \node[etapa] (leitura) at (0,-2) {\textbf{Identificação da etiqueta -- infraestrutura}\\ Leitura de códigos seguida de OCR complementar};
+    \node[etapa] (validacao) at (0,-4.3) {\textbf{Validação -- aplicação e domínio}\\ Verificação dos dados e das regras de recebimento};
+    \node[confirmacao] (confirmacao) at (6,-4.3) {\textbf{Quando necessário}\\ Confirmação ou correção e nova validação};
+    \node[etapa] (registro) at (0,-6.6) {\textbf{Registro -- aplicação e domínio}\\ Registro da encomenda com dados válidos};
+    \node[etapa] (persistencia) at (0,-8.8) {\textbf{Persistência -- infraestrutura}\\ Armazenamento do registro no banco de dados};
+    \node[etapa] (comunicacao) at (0,-11) {\textbf{Comunicação -- infraestrutura}\\ Notificação ao morador e \textit{webhooks} aos integradores};
     \draw[->] (entrada) -- (leitura);
     \draw[->] (leitura) -- (validacao);
     \draw[->] (validacao) -- (registro);
