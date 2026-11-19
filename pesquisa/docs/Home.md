@@ -92,6 +92,7 @@ Também podem ocorrer os estados `EXPIRADA` e `EXTRAVIADA`, conforme as regras d
 
 ## Documentação do projeto
 
+- [Roadmap e backlog de implementação](./roadmap-recebeapi.md)
 - [Planejamento Lean Inception](./pesquisa/1_PLANEJAMENTO_LEAN_INCEPTION.txt)
 - [Planejamento DDD](./pesquisa/2_PLANEJAMENTO_DDD.txt)
 - [Planejamento do TCC](./pesquisa/3_PLANEJAMENTO_TCC.txt)
