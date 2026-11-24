@@ -3,8 +3,7 @@
 
 \section{Metodologia de desenvolvimento}
 
-O desenvolvimento adotará uma abordagem ágil adaptada ao trabalho individual, tendo como referência o \textit{Scrum Solo}, proposta que articula práticas do \textit{Scrum} e do \textit{Personal Software Process} (PSP) para apoiar o desenvolvimento de software por uma única pessoa \citeonline{scrumsolo2016}. Nessa combinação, o \textit{Scrum} contribui para organizar e priorizar o trabalho em ciclos curtos, enquanto o PSP orienta o planejamento e o acompanhamento do processo individual, incluindo estimativas de esforço e atenção à qualidade. No RecebeAPI, essa articulação será aplicada de forma simplificada: as atividades serão priorizadas em um quadro Kanban no \href{https://github.com/users/gustavoduartemoreira/projects/2/views/1}{\textit{GitHub Projects}}\footnote{\url{https://github.com/users/gustavoduartemoreira/projects/2/views/1}}, planejadas em ciclos semanais e acompanhadas por registros de esforço e de validação. Não serão adotados integralmente os processos nem as cerimônias previstos para equipes.
-
+O desenvolvimento adotará uma abordagem ágil adaptada ao trabalho individual, tendo como referência o \textit{Scrum Solo}, proposta que articula práticas do \textit{Scrum} e do \textit{Personal Software Process} (PSP) para apoiar o desenvolvimento de software por uma única pessoa \citeonline{scrumsolo2016}. Nessa combinação, o \textit{Scrum} contribui para organizar e priorizar o trabalho em ciclos curtos, enquanto o PSP orienta o planejamento e o acompanhamento do processo individual, incluindo estimativas de esforço e atenção à qualidade. No RecebeAPI, essa articulação será aplicada de forma simplificada: as atividades serão priorizadas em um quadro Kanban no \href{https://github.com/users/gustavoduartemoreira/projects/3}{\textit{GitHub Projects}}\footnote{\url{https://github.com/users/gustavoduartemoreira/projects/3}}, planejadas em ciclos semanais e acompanhadas por registros de esforço e de validação. Não serão adotados integralmente os processos nem as cerimônias previstos para equipes.
 
 Os ciclos semanais estabelecerão momentos regulares de planejamento e revisão, mantendo um fluxo contínuo de atividades. Eles não serão tratados como \textit{sprints} rígidas: as tarefas poderão ser repriorizadas ou ajustadas durante o ciclo quando surgirem novas informações, dependências ou dificuldades técnicas.
 
@@ -23,7 +22,9 @@ A ordem dos cartões em ``A fazer'' indicará a prioridade. O quadro do GitHub P
 
 \subsection{Cartões e ciclos de trabalho}
 
-Os cartões serão criados e detalhados no formato de histórias de usuário ou tarefas técnicas, conforme apropriado. Com o seguinte formato proposto: ``Como [perfil], quero [funcionalidade], para [benefício]''. 
+Os cartões serão criados e detalhados como histórias de usuário ou tarefas
+técnicas, conforme apropriado. Quando for uma história de usuário, será
+utilizado o formato: ``Como [perfil], quero [funcionalidade], para [benefício]''.
 No RecebeAPI, os perfis e objetivos estarão relacionados aos atores do fluxo, como o porteiro que registra a encomenda, o morador que recebe a notificação e o sistema condominial que consome a API. Atividades técnicas, de pesquisa ou de infraestrutura poderão ser registradas como tarefas quando não corresponderem diretamente a uma história de usuário.
 
 Os cartões conterão uma descrição, tarefas necessárias, prioridade, critérios de aceitação e uma estimativa de tempo para auxiliar o planejamento. Para incorporar, de forma enxuta, práticas de acompanhamento individual associadas ao PSP, o tempo efetivamente empregado e os resultados da validação — como testes executados, defeitos ou impedimentos identificados — serão registrados junto às atividades. No início de cada ciclo semanal será definido um conjunto de atividades com base nas prioridades e dependências do projeto. Ao final, a revisão individual considerará o que foi concluído, o que permanece em andamento, as diferenças entre o tempo estimado e o realizado e os impedimentos encontrados; essas informações poderão orientar estimativas e prioridades dos ciclos seguintes.
@@ -31,13 +32,13 @@ Os cartões conterão uma descrição, tarefas necessárias, prioridade, critér
 \section{Definição do produto com Lean Inception}
 \label{sec:lean-inception}
 
-A definição do produto seguiu o \textit{Lean Inception}, um \textit{workshop} que combina \textit{Design Thinking} e \textit{Lean Startup} para alinhar a visão do produto e chegar a um \textit{Minimum Viable Product} (MVP) \cite{caroli2018}. Com a realização do trabalho de forma individual, as atividades foram adaptadas: em vez de oficinas com equipe, as atividades foram realizadas individualmente com o auxílio de ferramentas de inteligência artificial para gerar as personas, criar as jornadas, definir funcionalidades e sequenciador, e elaborar o \textit{canvas} do MVP, com base no problema descrito no Capítulo~\ref{cap:proposta}.
+A definição do produto seguiu o \textit{Lean Inception}, um \textit{workshop} que combina \textit{Design Thinking} e \textit{Lean Startup} para alinhar a visão do produto e chegar a um \textit{Minimum Viable Product} (MVP) \cite{caroli2018}. Com a realização do trabalho de forma individual, as atividades foram adaptadas: em vez de oficinas com equipe, foram usadas ferramentas de inteligência artificial como apoio à elaboração inicial de personas, jornadas, funcionalidades, sequenciador e \textit{canvas} do MVP. Esses artefatos foram organizados pelo autor com base no problema descrito no Capítulo~\ref{cap:proposta}; não foram validados por entrevistas ou testes com usuários e devem ser tratados como hipóteses de planejamento.
 
 As atividades produziram:
 
 \begin{itemize}
 	\item \textbf{Visão do produto e fronteiras:} o que a API é, o que não é, o que faz e o que não faz.
-	\item \textbf{Personas e jornadas:} desenvolvedor, porteiro, morador e síndico, com a jornada do porteiro como foco.
+	\item \textbf{Personas e jornadas:} hipóteses sobre desenvolvedor, porteiro, morador e síndico, com a jornada do porteiro como foco; não houve validação com participantes nesta etapa.
 	\item \textbf{Funcionalidades e sequenciador:} catálogo de funcionalidades, classificadas por valor e esforço, que definiu o que entra no MVP.
 	\item \textbf{Canvas do MVP:} proposta de valor, hipóteses e escopo mínimo.
 	\item \textbf{Métricas e riscos:} medidas de qualidade da leitura e riscos como a baixa qualidade da foto comprimida pelo WhatsApp.
@@ -59,12 +60,70 @@ As atividades do trabalho serão organizadas nas etapas a seguir para favorecer 
 	\item \textbf{Documentação:} registro contínuo das decisões de arquitetura, dos requisitos, dos procedimentos de teste e dos resultados obtidos. A redação do trabalho acompanhará o desenvolvimento, com revisão e consolidação progressivas, em vez de ocorrer somente ao final.
 \end{enumerate}
 
+% \section{Plano de avaliação}
+% \label{sec:plano-avaliacao}
+
+% A avaliação será realizada após a implementação do MVP, em ambiente controlado,
+% com um conjunto de imagens de etiquetas acompanhado de gabarito. O tamanho e a
+% origem do conjunto, os critérios de seleção, a forma de anonimização e as
+% condições de captura ainda precisam ser definidos antes do ensaio. Para cada
+% imagem, serão registrados os campos esperados, os dados identificados, a
+% necessidade de confirmação e o resultado do registro. A análise deverá informar
+% os denominadores, os campos ausentes, as falhas e as condições de repetição;
+% resultados de uma integração simulada não serão apresentados como prova de
+% entrega de mensagens a moradores.
+
+% \begin{quadro}[htbp]
+% 	\centering
+% 	\caption{Relação entre questões de pesquisa, procedimento e evidências previstas.}
+% 	\label{quad:avaliacao-questoes}
+% 	\small
+% 	\begin{tabular}{|p{1.4cm}|p{5.8cm}|p{6.5cm}|}
+% 		\hline
+% 		\textbf{Questão} & \textbf{Procedimento planejado} & \textbf{Evidência prevista} \\ \hline
+% 		QP1 & Processar as mesmas etiquetas com leitura de códigos e OCR; comparar os campos extraídos com o gabarito e registrar intervenções humanas. & Acerto por campo (M-01), taxa de confirmação (M-02), identificação incorreta (M-03) e tempo de registro automático (M-04). \\ \hline
+% 		QP2 & Inspecionar dependências e testar os casos de uso com adaptadores substituídos por implementações simuladas; documentar quais mudanças exigem alteração do domínio. & Testes automatizados e registro das dependências e alterações necessárias para cada substituição. \\ \hline
+% 		QP3 & Executar o mesmo contrato de registro pela API, PWA e adaptador de WhatsApp, registrando respostas de sucesso, pendência e falha. & Testes de integração por canal, exemplos de integração (M-06) e resultados das tentativas de notificação; sem inferir entrega ou leitura pelo morador. \\ \hline
+% 		QP4 & Comparar, no conjunto definido, o fluxo assistido com uma referência de registro manual; contabilizar tempo e ações. Exercitar a notificação com adaptador simulado, separando o teste técnico de qualquer avaliação com moradores. & Ações por encomenda (M-05), medidas de tempo e proporção de solicitações aceitas pelo adaptador/provedor; a simulação não demonstra entrega ou efeito na comunicação com moradores. \\ \hline
+% 	\end{tabular}
+% \end{quadro}
+
+% As métricas M-01 a M-08 e seus procedimentos estão descritos no Lean Inception
+% e nos requisitos do projeto. Para M-01, o denominador será o total de campos
+% presentes no gabarito; campos sem saída serão contabilizados como não
+% identificados. M-02 será a proporção de imagens que exigirem confirmação
+% manual sobre o total processado, e M-03 a proporção de imagens com destinatário
+% incorreto sobre o total avaliado. M-04 será medido do recebimento integral da
+% foto pelo serviço até a persistência do registro definitivo, excluindo espera
+% por confirmação humana e indisponibilidades externas; deverão ser reportados
+% mediana e percentil 95. M-05 contará as ações do porteiro por encomenda, e
+% M-06 registrará os passos e linhas de código do exemplo de integração B2,
+% identificando as versões avaliadas. M-07 comparará a taxa de acerto por campo
+% nas mesmas etiquetas enviadas pelas três condições previstas. M-08 será a
+% proporção de regras de negócio documentadas cobertas por pelo menos um teste
+% automatizado, não cobertura de linhas de código.
+
+% Como indicador descritivo complementar para QP4, será calculada a proporção de
+% solicitações de notificação para as quais o adaptador retorna aceite em relação
+% ao total de solicitações efetuadas. Se o provedor disponibilizar estados
+% distintos de entrega, eles serão relatados separadamente. Com um adaptador
+% simulado, o resultado se limita ao contrato técnico exercitado.
+
+% Antes da coleta, deverão ser definidos o tamanho e os critérios de seleção do
+% conjunto de imagens, a forma de anonimização, os cenários típicos de M-04 e as
+% condições de repetição e comparação de M-07. Para QP4, a comparação manual e
+% assistida será exploratória e conduzida com roteiro padronizado; sem
+% participantes representativos, não permitirá concluir sobre o esforço de
+% porteiros em uso real. O adaptador simulado permitirá avaliar o fluxo técnico
+% de notificação, mas não será evidência de entrega ou de melhoria da comunicação
+% com moradores.
+
+% Para avaliar substituibilidade (QP2), os testes devem verificar o contrato
+% dos adaptadores e a permanência das regras de domínio, sem assumir previamente
+% que a troca ocorrerá sem impacto.
+
 \section{Políticas de desenvolvimento e versionamento}
 
-O código-fonte e os artefatos do projeto serão versionados utilizando Git em \href{https://github.com/gustavoduartemoreira/projetoEntrega}{repositório do GitHub}\footnote{Disponível em: \url{https://github.com/gustavoduartemoreira/projetoEntrega}}  destinado ao trabalho. O \href{https://github.com/users/gustavoduartemoreira/projects/2/views/1}{GitHub Projects}\footnote{Disponível em: \url{https://github.com/users/gustavoduartemoreira/projects/2/views/1}} será utilizado para controlar o projeto: os cartões do quadro Kanban organizarão as atividades, enquanto \textit{issues} poderão registrar descrições, tarefas e critérios de aceitação mais detalhados. As alterações serão registradas em \textit{commits}; quando associada a uma \textit{issue}, a mensagem do commit fará referência ao identificador correspondente.
+O código-fonte e os artefatos do projeto serão versionados utilizando Git em repositório do \href{https://github.com/gustavoduartemoreira/projetoEntrega}\textit{GitHub}\footnote{\url{https://github.com/gustavoduartemoreira/projetoEntrega}} destinado ao trabalho. O \href{https://github.com/users/gustavoduartemoreira/projects/3}{\textit{GitHub Projects}}\footnote{\url{https://github.com/users/gustavoduartemoreira/projects/3}} será utilizado para controlar o projeto: os cartões do quadro Kanban organizarão as atividades, enquanto issues poderão registrar descrições, tarefas e critérios de aceitação mais detalhados. As alterações serão registradas em commits; quando associada a uma issue, a mensagem do commit fará referência ao identificador correspondente.
 
-O desenvolvimento deverá ser realizado em ramos (\textit{branches}) separados por funcionalidade, mantendo-se o ramo principal (\textit{main}) como referência para versões estáveis. As alterações serão incorporadas à ele após revisão e validação da atividade, por meio de \textit{pull request}. Com o desenvolvimento individual, o fluxo de trabalho não prevê revisão por outro desenvolvedor, a validação será apoiada por testes, inspeção de mudanças e verificação dos critérios de aceitação.
-
-% \section{Verificação e avaliação}
-
-% A desenvolver...
+O desenvolvimento deverá ser realizado em ramos (\textit{branches}) separados por funcionalidade, mantendo-se o ramo principal (\textit{main}) como referência para versões estáveis. As alterações serão incorporadas a ele após validação da atividade, por meio de \textit{pull request}. Como o desenvolvimento é individual, não se prevê revisão por outro desenvolvedor; a validação será apoiada por testes, inspeção das alterações e verificação dos critérios de aceitação.

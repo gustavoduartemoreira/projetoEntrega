@@ -406,7 +406,7 @@ por uma suposição.
 - [ ] **1. Elementos de identificação:** confirmar título, palavras-chave,
   resumo, abstract, ficha, banca e dados institucionais; conferir se resumo e
   abstract descrevem o mesmo estágio e resultados.
-- [ ] **3. Escopo do MVP:** conferir uma única definição de escopo em proposta,
+- [x] **3. Escopo do MVP:** conferir uma única definição de escopo em proposta,
   requisitos, resultados, cronograma e conclusão; identificar requisitos
   posteriores ao MVP.
 - [ ] **8. Cronograma:** confrontar marcos com o calendário oficial do TCC2 e
@@ -420,10 +420,10 @@ por uma suposição.
 - [ ] **4. Requisitos não funcionais:** comparar IDs e definições entre
   monografia e requisitos; verificar critérios mensuráveis, condições de
   avaliação e limites da meta de 30 segundos, separando MVP de produção.
-- [ ] **6. Notificação no diagrama:** conferir participantes e setas na figura e
+- [x] **6. Notificação no diagrama:** conferir participantes e setas na figura e
   na fonte Mermaid; distinguir solicitação, aceitação, entrega e leitura sem
   atribuir ao morador a confirmação técnica do provedor.
-- [ ] **9. Arquitetura:** identificar se cada figura é conceitual ou proposta;
+- [x] **9. Arquitetura:** identificar se cada figura é conceitual ou proposta;
   conferir direção das dependências de código e separar isso das interações em
   tempo de execução.
 - [ ] **11. Limiar de confiança:** explicitar unidade, agregação e tratamento de
@@ -432,7 +432,7 @@ por uma suposição.
 - [ ] **12. Código da etiqueta:** enumerar simbologias/conteúdos aceitos e
   verificar o fluxo para código ausente, inválido ou sem identificador do
   destinatário.
-- [ ] **13. Canais e imagens:** conferir que introdução, proposta, requisitos e
+- [x] **13. Canais e imagens:** conferir que introdução, proposta, requisitos e
   diagramas distinguem canal direto, webhook, arquivo, referência e registro;
   verificar que retenção e falhas estejam definidas ou marcadas como pendentes.
 - [ ] **14. Credenciais e privacidade:** localizar decisões sobre autorização,
@@ -445,23 +445,23 @@ por uma suposição.
   → métrica → evidência; verificar se dados, seleção, gabarito, condições,
   fórmulas, falhas, repetição, ambiente e limitações permitem reproduzir o
   ensaio. Conferir também os procedimentos propostos para QP2 e QP4.
-- [ ] **10. Modelo de domínio:** verificar se conceitos, relações, invariantes e
+- [x] **10. Modelo de domínio:** verificar se conceitos, relações, invariantes e
   responsabilidades anunciados na metodologia aparecem no texto ou em artefato
   referenciado, identificados como proposta ou implementação conforme o caso.
 - [ ] **15. Trabalhos relacionados:** conferir critérios de seleção e uma
   comparação acadêmica baseada em fontes efetivamente consultadas; distinguir
   evidência independente de material de fornecedores.
-- [ ] **16. Resultados de planejamento:** reproduzir os números declarados a
+- [x] **16. Resultados de planejamento:** reproduzir os números declarados a
   partir de fonte datada; conferir definições, denominadores e matriz de
   rastreabilidade, deixando claro que cobertura documental não é cobertura de
   implementação ou testes.
-- [ ] **17. Objetivos e questões:** procurar termos absolutos e verificar se
+- [x] **17. Objetivos e questões:** procurar termos absolutos e verificar se
   cada objetivo e questão tem critério de resposta compatível com o escopo;
   esclarecer o papel da IA ou justificar sua retirada.
-- [ ] **18. Tecnologias:** conferir nomes, versões e status de uso; ajustar
+- [x] **18. Tecnologias:** conferir nomes, versões e status de uso; ajustar
   afirmações de implementação e substituibilidade para não apresentar planos
   como resultados verificados.
-- [ ] **19. Personas e IA:** verificar se o texto distingue conteúdo sugerido
+- [x] **19. Personas e IA:** verificar se o texto distingue conteúdo sugerido
   por ferramentas, revisão humana e validação com pessoas; manter hipóteses
   identificadas como não validadas quando aplicável.
 - [ ] **20. Referências e imagens:** conferir cada citação e seus metadados
@@ -470,7 +470,7 @@ por uma suposição.
 
 ### Etapa 4 — Fechamento e apresentação
 
-- [ ] **2. Conclusão:** conferir se sintetiza somente o que foi realizado,
+- [x] **2. Conclusão:** conferir se sintetiza somente o que foi realizado,
   explicita limitações e pendências e separa próximos passos de resultados.
 - [ ] **22. Redação:** fazer leitura integral para corrigir gramática,
   pontuação, repetições e inconsistências terminológicas; conferir os exemplos
@@ -485,6 +485,13 @@ por uma suposição.
 Ao final, revisar novamente os itens dependentes de decisões do orientador ou
 da instituição e atualizar este plano com o estado e a evidência correspondente.
 
+**Estado após aplicação parcial do plano:** 24 de novembro de 2026. Permanecem
+pendentes a confirmação dos dados institucionais e da folha de aprovação, o
+calendário oficial do TCC2, o quadro oficial e sua acessibilidade, o suporte a
+Data Matrix, as políticas de retenção e credenciais, a integração com provedor
+real e a consulta integral de trabalhos acadêmicos relacionados. Esses itens
+não foram preenchidos por suposição.
+
 ## Limites desta revisão
 
 Foi feita leitura dos 18 arquivos de `latex/editaveis`, do arquivo principal,
@@ -492,6 +499,9 @@ da bibliografia e de documentos de apoio relevantes, além de consulta aos
 projetos GitHub 2 e 3. O quadro e seus estados foram consultados na data acima
 e podem mudar. Não houve checagem exaustiva do conteúdo integral de todas as
 fontes externas, nem auditoria de licenças, verificação jurídica ou revisão
-institucional de normas. A compilação não foi executada nesta revisão; os
-avisos mencionados provêm do registro já existente. Nenhum arquivo de
-`latex/editaveis` foi alterado para produzir este relatório.
+institucional de normas. A compilação foi tentada com `make -C latex`, mas não
+foi concluída porque o comando `latex` não está instalado no ambiente; o PDF
+existente não foi usado para validar as alterações. A compilação em contêiner
+e a inspeção visual do PDF permanecem pendentes. Os avisos mencionados provêm
+do registro já existente. A revisão original não alterou arquivos de
+`latex/editaveis`; as mudanças posteriores estão listadas no estado do Git.

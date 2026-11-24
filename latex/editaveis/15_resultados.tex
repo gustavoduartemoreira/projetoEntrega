@@ -4,53 +4,26 @@
 \section{Resultados preliminares}
 \label{sec:resultados-preliminares}
 
-Os resultados apresentados nesta etapa são preliminares e dizem respeito à
-definição do produto, à organização dos requisitos e ao planejamento da
-implementação. A análise dos documentos do RecebeAPI indica que a aplicação
-ainda não foi implementada; portanto, não há resultados de execução,
-desempenho ou qualidade de leitura que possam ser reportados como evidência
-experimental.
+Os resultados apresentados nesta etapa são preliminares e dizem respeito à definição do produto, à organização dos requisitos e ao planejamento da implementação. A análise dos documentos do RecebeAPI indica que a aplicação ainda não foi implementada; portanto, não há resultados de execução, desempenho ou qualidade de leitura que possam ser reportados como evidência experimental.
 
-A definição do produto delimitou o RecebeAPI como um serviço de \textit{backend}
-para apoiar o recebimento de encomendas, sem substituir o sistema de gestão do
-condomínio. Foram previstos três canais de entrada para a fotografia da
-etiqueta: WhatsApp, uma PWA de referência e a API consumida por aplicativos
-condominiais existentes. A decisão de compartilhar um único fluxo de
-processamento entre esses canais busca manter as regras de negócio
-independentes da forma de envio da imagem.
+A definição do produto delimitou o RecebeAPI como um serviço de \textit{backend} para apoiar o recebimento de encomendas, sem substituir o sistema de gestão do condomínio. Foram previstos três canais de entrada para a fotografia da etiqueta: WhatsApp, uma PWA de referência e a API consumida por aplicativos condominiais existentes. A decisão de compartilhar um único fluxo de processamento entre esses canais busca manter as regras de negócio independentes da forma de envio da imagem.
 
-O fluxo especificado prioriza a leitura de QR Codes e códigos de barras antes
-do OCR. A origem e a imagem são verificadas antes da leitura, e os dados
-identificados devem ser validados com o cadastro do condomínio antes do
-registro. Leituras com confiança inferior a 40\%, divergências relevantes ou
-informação insuficiente exigem confirmação ou correção pelo porteiro, mas essas
-exceções não são detalhadas no diagrama para preservar a visualização do fluxo
-principal.
+O fluxo especificado prioriza a leitura de QR Codes e códigos de barras antes do OCR. A origem e a imagem são verificadas antes da leitura, e os dados identificados devem ser validados com o cadastro do condomínio antes do registro. Leituras com confiança inferior a 40\%, divergências relevantes ou
+informação insuficiente exigem confirmação ou correção pelo porteiro, mas essas exceções não são detalhadas no diagrama para preservar a visualização do fluxo principal. O limiar de 40\% é uma regra inicial de projeto, não um valor calibrado nem uma garantia de acerto; sua adequação deverá ser avaliada com um conjunto de imagens acompanhado de gabarito.
 
-O levantamento consolidou 20 requisitos funcionais e 8 não funcionais. A
-rastreabilidade registrada nos documentos associa os 28 requisitos a 14 itens
-do plano e a 52 tarefas. A cobertura declarada para esse mapeamento é de 100\%,
-sem requisitos ou tarefas órfãos. Esse resultado representa a cobertura do
-planejamento, e não a implementação ou validação dos requisitos no sistema.
+O levantamento consolidou 20 requisitos funcionais e 8 não funcionais. O
+roadmap atual associa os 28 requisitos a 14 itens de planejamento e 52 tarefas.
+A cobertura de 100\% refere-se à existência de vínculos nessa matriz entre
+requisitos, itens do plano e tarefas; não mede completude, implementação,
+teste ou qualidade dos requisitos.
 
-Também foram definidos como resultados de projeto a separação entre as regras
-do domínio e os componentes de infraestrutura e a adoção prevista de Python,
-FastAPI, PostgreSQL, OpenCV, Tesseract, testes automatizados e uma PWA em
-HTML/JavaScript. A escolha de biblioteca para leitura de códigos, as políticas
-de retenção das imagens, de autorização e de entrega de eventos, e a
-composição do conjunto de avaliação ainda precisam ser formalizadas antes da
-implementação dos contratos correspondentes.
+Também foram definidos como resultados de projeto a separação entre as regras do domínio e os componentes de infraestrutura e a adoção prevista de Python, FastAPI, PostgreSQL, OpenCV, Tesseract, testes automatizados e uma PWA em HTML/JavaScript. A escolha de biblioteca para leitura de códigos, as políticas de retenção das imagens, de autorização e de entrega de eventos, e a composição do conjunto de avaliação ainda precisam ser formalizadas antes da implementação dos contratos correspondentes.
 
 \subsection{Diagrama de sequência do registro por foto}
 \label{sec:uml-sequencia-registro}
 
-A especificação do registro é apresentada em um diagrama UML de sequência na
-Figura~\ref{fig:uml-sequencia-registro}. O fluxo principal começa com o envio
-da foto pela pessoa porteira, passa pela validação da origem e da imagem, pela
-leitura dos dados, pela validação do destinatário, pelo registro da encomenda
-e pela notificação do morador. Os canais de entrada estão representados como
-um único participante de interface, pois WhatsApp, PWA e aplicação integrada
-devem compartilhar o mesmo processamento.
+A especificação do registro é apresentada em um diagrama UML de sequência na Figura~\ref{fig:uml-sequencia-registro}. O fluxo principal começa com o envio da foto pela pessoa porteira, passa pela validação da origem e da imagem, pela leitura dos dados, pela validação do destinatário, pelo registro da encomenda e pela notificação do morador. Os canais de entrada estão representados como
+um único participante de interface, pois WhatsApp, PWA e aplicação integrada devem compartilhar o mesmo processamento.
 
 \begin{figure}[htbp]
 	\centering
@@ -69,10 +42,11 @@ devem compartilhar o mesmo processamento.
 		\node[participante] (leitor) at (6.0,0) {\textbf{Leitor}};
 		\node[participante] (cadastro) at (9.0,0) {\textbf{Cadastro}};
 		\node[participante] (banco) at (12.0,0) {\textbf{Persistência}};
-		\node[participante] (morador) at (15.0,0) {\textbf{Morador}};
+		\node[participante] (provedor) at (15.0,0) {\textbf{Provedor de WhatsApp}};
+		\node[participante] (morador) at (18.0,0) {\textbf{Morador}};
 
-		\foreach \p in {porteiro,canal,leitor,cadastro,banco,morador}
-			\draw[dashed, gray] (\p.south) -- ++(0,-11.2);
+		\foreach \p in {porteiro,canal,leitor,cadastro,banco,provedor,morador}
+			\draw[dashed, gray] (\p.south) -- ++(0,-11.7);
 
 		\draw[mensagem] (0,-1.3) -- (3,-1.3)
 			node[midway, above, align=center] {Envia foto da etiqueta};
@@ -87,117 +61,98 @@ devem compartilhar o mesmo processamento.
 		\draw[retorno] (9,-6.1) -- (3,-6.1)
 			node[midway, above, align=center] {Resultado da validação};
 		\draw[mensagem] (3,-7.1) -- (12,-7.1)
-			node[midway, above, align=center] {Armazena imagem e registra encomenda};
+			node[midway, above, align=center] {Persiste registro e referência da imagem};
 		\draw[retorno] (12,-8.0) -- (3,-8.0)
 			node[midway, above, align=center] {Confirma o registro};
 		\draw[mensagem] (3,-9.0) -- (15,-9.0)
-			node[midway, above, align=center] {Solicita notificação da chegada};
-		\draw[retorno] (15,-9.9) -- (3,-9.9)
-			node[midway, above, align=center] {Resultado da notificação};
-		\draw[retorno] (3,-10.9) -- (0,-10.9)
+			node[midway, above, align=center] {Solicita envio da notificação};
+		\draw[mensagem] (15,-9.8) -- (18,-9.8)
+			node[midway, above, align=center] {Encaminha mensagem};
+		\draw[retorno] (15,-10.6) -- (3,-10.6)
+			node[midway, above, align=center] {Resultado da tentativa};
+		\draw[retorno] (3,-11.4) -- (0,-11.4)
 			node[midway, above, align=center] {Retorna resumo do atendimento};
 	\end{tikzpicture}
 	}
 	\fonte{Elaborado pelo autor com base na especificação de sequência do projeto.}
 \end{figure}
 
-Quando a leitura exige intervenção humana, os dados devem ser confirmados ou
-corrigidos antes do cadastro definitivo. Dados inválidos ou uma imagem
-ilegível devem produzir uma solicitação de correção ou nova foto, sem
-registro. Para uma leitura válida, a persistência ocorre antes da notificação;
-uma falha do provedor não desfaz o registro já criado.
+Quando a leitura exige intervenção humana, os dados devem ser confirmados ou corrigidos antes do cadastro definitivo. Dados inválidos ou uma imagem ilegível devem produzir uma solicitação de correção ou nova foto, sem registro. Para uma leitura válida, a persistência ocorre antes da solicitação de notificação; o provedor retorna o resultado de tentativa que disponibilizar. Esse resultado não representa necessariamente entrega ou leitura pelo morador, e uma falha do provedor não desfaz o registro já criado.
 
-\subsection{Equipamentos e ferramentas para o desenvolvimento}
-\label{sec:ambiente-desenvolvimento-docker}
+% \subsection{Equipamentos e ferramentas para o desenvolvimento}
+% \label{sec:ambiente-desenvolvimento-docker}
 
-O desenvolvimento do RecebeAPI requer uma estação de trabalho local, ferramentas
-de programação e recursos para executar testes com imagens. A documentação do
-projeto não estabelece requisitos mínimos de processador, memória ou
-armazenamento; esses recursos devem ser dimensionados conforme o ambiente
-disponível e as bibliotecas de processamento adotadas. Não é necessário um
-servidor de hospedagem para desenvolver ou demonstrar o MVP em ambiente local.
+% O desenvolvimento do RecebeAPI requer uma estação de trabalho local, ferramentas de programação e recursos para executar testes com imagens. A documentação do projeto não estabelece requisitos mínimos de processador, memória ou armazenamento; esses recursos devem ser dimensionados conforme o ambiente
+% disponível e as bibliotecas de processamento adotadas. Não é necessário um servidor de hospedagem para desenvolver ou demonstrar o MVP em ambiente local.
 
-A Figura~\ref{fig:ambiente-desenvolvimento} resume os equipamentos e as
-ferramentas previstos. O editor, o Git e o Python apoiam a implementação; o
-Docker Engine executa os contêineres locais, enquanto o Docker Compose
-configura e inicia a API e o banco para desenvolvimento e testes. O navegador
-ou cliente HTTP permite validar a API localmente. Essa organização não
-representa implantação nem hospedagem de produção.
+% A Figura~\ref{fig:ambiente-desenvolvimento} resume os equipamentos e as ferramentas previstos. O editor, o Git e o Python apoiam a implementação; o Docker Engine executa os contêineres locais, enquanto o Docker Compose configura e inicia a API e o banco para desenvolvimento e testes. O navegador
+% ou cliente HTTP permite validar a API localmente. Essa organização não representa implantação nem hospedagem de produção.
 
-\begin{figure}[htbp]
-	\centering
-	\caption{Equipamentos e ferramentas previstos para o desenvolvimento local.}
-	\label{fig:ambiente-desenvolvimento}
-	\resizebox{0.96\textwidth}{!}{
-	\begin{tikzpicture}[>=Stealth, font=\small]
-		\tikzset{
-			recurso/.style={draw, rounded corners=3pt, align=center, text width=3.8cm, minimum height=1.2cm, fill=white},
-			container/.style={draw, thick, rounded corners=3pt, align=center, text width=3.6cm, minimum height=1.35cm, fill=gray!8},
-			volume/.style={draw, thick, align=center, text width=3.6cm, minimum height=0.85cm, fill=gray!18},
-			fluxo/.style={->, thick},
-			borda/.style={draw, dashed, rounded corners=4pt, inner sep=10pt},
-			rotulo/.style={fill=white, align=center, inner sep=2pt}
-		}
+% \begin{figure}[htbp]
+% 	\centering
+% 	\caption{Equipamentos e ferramentas previstos para o desenvolvimento local.}
+% 	\label{fig:ambiente-desenvolvimento}
+% 	\resizebox{0.96\textwidth}{!}{
+% 	\begin{tikzpicture}[>=Stealth, font=\small]
+% 		\tikzset{
+% 			recurso/.style={draw, rounded corners=3pt, align=center, text width=3.8cm, minimum height=1.2cm, fill=white},
+% 			container/.style={draw, thick, rounded corners=3pt, align=center, text width=3.6cm, minimum height=1.35cm, fill=gray!8},
+% 			volume/.style={draw, thick, align=center, text width=3.6cm, minimum height=0.85cm, fill=gray!18},
+% 			fluxo/.style={->, thick},
+% 			borda/.style={draw, dashed, rounded corners=4pt, inner sep=10pt},
+% 			rotulo/.style={fill=white, align=center, inner sep=2pt}
+% 		}
 
-		\node[recurso] (equipamento) at (2.6,0)
-			{\textbf{EQUIPAMENTO}\\Computador ou notebook\\Sistema operacional compatível\\Recursos para Docker e processamento de imagens};
-		\node[recurso] (desenvolvimento) at (7.5,0)
-			{\textbf{FERRAMENTAS DE DESENVOLVIMENTO}\\Editor de código, Git e Python\\Testes automatizados};
-		\node[recurso] (validacao) at (12.4,0)
-			{\textbf{VALIDAÇÃO LOCAL}\\Navegador ou cliente HTTP\\Acesso à API em \texttt{localhost:8000}};
+% 		\node[recurso] (equipamento) at (2.6,0)
+% 			{\textbf{EQUIPAMENTO}\\Computador ou notebook\\Sistema operacional compatível\\Recursos para Docker e processamento de imagens};
+% 		\node[recurso] (desenvolvimento) at (7.5,0)
+% 			{\textbf{FERRAMENTAS DE DESENVOLVIMENTO}\\Editor de código, Git e Python\\Testes automatizados};
+% 		\node[recurso] (validacao) at (12.4,0)
+% 			{\textbf{VALIDAÇÃO LOCAL}\\Navegador ou cliente HTTP\\Acesso à API em \texttt{localhost:8000}};
 
-		\draw[borda] (0.5,-1.2) rectangle (14.5,-5.6);
-		\node[anchor=west, fill=white, inner sep=2pt] at (0.75,-1.2)
-			{\textbf{EXECUÇÃO LOCAL}};
-		\node[anchor=east, fill=white, inner sep=2pt] at (14.25,-1.2)
-			{\textbf{DOCKER ENGINE + COMPOSE}};
+% 		\draw[borda] (0.5,-1.2) rectangle (14.5,-5.6);
+% 		\node[anchor=west, fill=white, inner sep=2pt] at (0.75,-1.2)
+% 			{\textbf{EXECUÇÃO LOCAL}};
+% 		\node[anchor=east, fill=white, inner sep=2pt] at (14.25,-1.2)
+% 			{\textbf{DOCKER ENGINE + COMPOSE}};
 
-		\node[container] (api) at (4.2,-2.9)
-			{\textbf{CONTÊINER \texttt{api}}\\FastAPI\\API local: \texttt{127.0.0.1:8000}};
-		\node[container] (db) at (10.2,-2.9)
-			{\textbf{CONTÊINER \texttt{db}}\\PostgreSQL\\Rede interna: \texttt{db:5432}};
-		\node[volume] (dados) at (10.2,-4.65)
-			{\textbf{VOLUME NOMEADO}\\\texttt{postgres\_data}};
+% 		\node[container] (api) at (4.2,-2.9)
+% 			{\textbf{CONTÊINER \texttt{api}}\\FastAPI\\API local: \texttt{127.0.0.1:8000}};
+% 		\node[container] (db) at (10.2,-2.9)
+% 			{\textbf{CONTÊINER \texttt{db}}\\PostgreSQL\\Rede interna: \texttt{db:5432}};
+% 		\node[volume] (dados) at (10.2,-4.65)
+% 			{\textbf{VOLUME NOMEADO}\\\texttt{postgres\_data}};
 
-		\draw[fluxo] (api.east) -- (db.west)
-			node[midway, above, rotulo] {Comunicação pela rede privada};
-		\draw[fluxo] (db.south) -- (dados.north)
-			node[midway, right, align=left, xshift=3pt] {Preserva\\os dados};
-		\draw[fluxo, dashed] (desenvolvimento.south) -- (7.5,-1.55)
-			node[midway, right, rotulo] {Compose inicia\\os serviços locais};
+% 		\draw[fluxo] (api.east) -- (db.west)
+% 			node[midway, above, rotulo] {Comunicação pela rede privada};
+% 		\draw[fluxo] (db.south) -- (dados.north)
+% 			node[midway, right, align=left, xshift=3pt] {Preserva\\os dados};
+% 		\draw[fluxo, dashed] (desenvolvimento.south) -- (7.5,-1.55)
+% 			node[midway, right, rotulo] {Compose inicia\\os serviços locais};
 
-		\node[align=center, text width=3.6cm] at (4.2,-4.65)
-			{Serviço da aplicação\\e processamento das fotos};
-		\node[align=center, font=\scriptsize] at (10.2,-5.25)
-			{Dados mantidos entre reinicializações};
-	\end{tikzpicture}
-	}
-	\fonte{Elaborado pelo autor com base nos recursos e ferramentas previstos para o MVP.}
-\end{figure}
+% 		\node[align=center, text width=3.6cm] at (4.2,-4.65)
+% 			{Serviço da aplicação\\e processamento das fotos};
+% 		\node[align=center, font=\scriptsize] at (10.2,-5.25)
+% 			{Dados mantidos entre reinicializações};
+% 	\end{tikzpicture}
+% 	}
+% 	\fonte{Elaborado pelo autor com base nos recursos e ferramentas previstos para o MVP.}
+% \end{figure}
 
-Os contêineres da figura são serviços executados no computador de
-desenvolvimento para apoiar a implementação e os testes. O banco permanece
-restrito à rede local do Compose e os dados de teste são mantidos em volume
-nomeado. A configuração ainda é uma proposta e não indica que a aplicação ou
-um ambiente de hospedagem já tenham sido implantados.
+% Os contêineres da figura são serviços executados no computador de
+% desenvolvimento para apoiar a implementação e os testes. O banco permanece
+% restrito à rede local do Compose e os dados de teste são mantidos em volume
+% nomeado. A configuração ainda é uma proposta e não indica que a aplicação ou
+% um ambiente de hospedagem já tenham sido implantados.
 
 \subsection{Proposta de ambiente de produção}
 \label{sec:ambiente-producao-proposto}
 
-Como perspectiva de evolução, foi delineada uma arquitetura conceitual para
-produção, sem escolha de provedor de nuvem. A proposta separa a entrada HTTPS,
-a execução stateless da API em contêineres e os serviços de dados: PostgreSQL
-gerenciado em rede privada e armazenamento privado de objetos para as imagens.
-Segredos devem ser fornecidos por um serviço próprio, e logs, métricas e
-alertas devem apoiar o diagnóstico sem expor dados pessoais ou credenciais.
+Como perspectiva de publicação, foi proposta uma arquitetura para produção, sem escolha de provedor de nuvem. A proposta separa a entrada HTTPS, a execução stateless da API em contêineres e os serviços de dados.
+% : PostgreSQL gerenciado em rede privada e armazenamento privado de objetos para as imagens.
+%  Segredos devem ser fornecidos por um serviço próprio, e logs, métricas e alertas devem apoiar o diagnóstico sem expor dados pessoais ou credenciais.
 
-Essa arquitetura é uma proposta de planejamento e não altera o escopo do MVP,
-que permanece limitado à demonstração em ambiente controlado. Não foram
-implantados serviços de produção nem medidos custo, capacidade, desempenho,
-disponibilidade ou recuperação. A escolha do provedor, a região, o volume
-esperado, as políticas de retenção, os requisitos de privacidade e as metas
-operacionais permanecem decisões em aberto. O detalhamento dessa proposta e
-de suas condições está registrado no plano do ambiente de produção.
+% Essa arquitetura é uma proposta de planejamento e não altera o escopo do MVP, que permanece limitado à demonstração em ambiente controlado. Não foram implantados serviços de produção nem medidos custo, capacidade, desempenho, disponibilidade ou recuperação. A escolha do provedor, a região, o volume esperado, as políticas de retenção, os requisitos de privacidade e as metas operacionais permanecem decisões em aberto. O detalhamento dessa proposta e de suas condições está registrado no plano do ambiente de produção.
 
 \begin{figure}[htbp]
 	\centering
@@ -238,14 +193,9 @@ de suas condições está registrado no plano do ambiente de produção.
 	\fonte{Elaborado pelo autor com base no plano conceitual de produção.}
 \end{figure}
 
-Na Figura~\ref{fig:ambiente-producao}, os componentes de dados e imagens estão
-representados em uma rede privada. Banco, segredos e armazenamento não devem
-receber tráfego público diretamente. A API mantém estado de negócio no banco
-e os provedores externos são isolados por adaptadores, com falhas registradas
-sem interpretação incorreta da entrega.
+Na Figura~\ref{fig:ambiente-producao}, os componentes de dados e imagens estão representados em uma rede privada. Banco, segredos e armazenamento não devem receber tráfego público diretamente. A API mantém estado de negócio no banco e os provedores externos são isolados por adaptadores, com falhas registradas sem interpretação incorreta da entrega.
 
-A Tabela~\ref{tab:ambiente-producao} resume as responsabilidades previstas
-para essa evolução.
+A Tabela~\ref{tab:ambiente-producao} resume as responsabilidades previstas para essa evolução.
 
 \begin{table}[htbp]
 	\centering
@@ -279,28 +229,19 @@ documentadas e o que elas permitem concluir nesta etapa.
 		Requisitos & 28 requisitos rastreados para 14 itens do plano e 52 tarefas; cobertura declarada de 100\% no mapeamento documental. \\ \hline
 		Arquitetura e tecnologia & Separação planejada entre domínio e infraestrutura, com Python, FastAPI, PostgreSQL, OpenCV, Tesseract e PWA de referência. \\ \hline
 		Produção futura & Arquitetura conceitual com API stateless, PostgreSQL gerenciado e armazenamento privado; não implantada e fora do escopo atual do MVP. \\ \hline
-		Avaliação & Foram definidas métricas para qualidade por campo, confirmação manual, identificação incorreta, tempo, esforço, canais e cobertura de testes; ainda não há medições. \\ \hline
+		% Avaliação & Foram definidas métricas para qualidade por campo, confirmação manual, identificação incorreta, tempo, esforço, canais e cobertura de testes; ainda não há medições. \\ \hline
 	\end{tabular}
 \end{table}
 
 \section{Próximos passos}
 \label{sec:proximos-passos}
 
-Com base nos itens do quadro de projeto do GitHub, consultado em
-23 de novembro de 2026, foi elaborado um cronograma preliminar para os seis
-meses seguintes. Os itens de desenvolvimento consultados ainda estão no estado
-\textit{Backlog}; portanto, as datas abaixo são uma proposta de distribuição,
-e não indicam atividades já iniciadas nem um prazo institucional confirmado.
-A sequência respeita as dependências do plano: decisões e fundação antes do
-processamento, registro antes dos canais, e validação integrada ao final. A
-Figura~\ref{fig:cronograma-desenvolvimento} apresenta a distribuição visual
-das demandas, e a Tabela~\ref{tab:proximas-etapas} detalha os marcos mensais.
-Como o quadro não informa a data de entrega do TCC2, sua entrega foi posicionada
-provisoriamente em maio de 2027 e deverá ser ajustada ao calendário acadêmico.
+As fases seguintes foram organizadas a partir das dependências entre as atividades planejadas. A distribuição considera uma sequência em meses, sem definir períodos absolutos ou duração fixa. A
+Figura~\ref{fig:cronograma-desenvolvimento} e a Tabela~\ref{tab:proximas-etapas} apresentam as fases, os principais trabalhos previstos e seus critérios de saída.
 
 \begin{figure}[htbp]
 	\centering
-	\caption{Cronograma preliminar das demandas e da entrega do TCC2.}
+	\caption{Fases propostas para desenvolvimento e entrega do MVP.}
 	\label{fig:cronograma-desenvolvimento}
 	\resizebox{\textwidth}{!}{
 	\begin{tikzpicture}[x=1cm,y=1cm,font=\scriptsize]
@@ -311,14 +252,14 @@ provisoriamente em maio de 2027 e deverá ser ajustada ao calendário acadêmico
 			grade/.style={draw=gray!45, line width=0.3pt}
 		}
 
-		\node[demanda] at (0,0) {\textbf{Demanda}};
+		\node[demanda] at (0,0) {\textbf{Etapa}};
 		\foreach \x/\mes in {
-			4.975/Dez.\ 2026,
-			6.525/Jan.\ 2027,
-			8.075/Fev.\ 2027,
-			9.625/Mar.\ 2027,
-			11.175/Abr.\ 2027,
-			12.725/Mai.\ 2027
+			4.975/Mês 1,
+			6.525/Mês 2,
+			8.075/Mês 3,
+			9.625/Mês 4,
+			11.175/Mês 5,
+			12.725/Mês 6
 		}{
 			\node[periodo] at (\x,0) {\mes};
 		}
@@ -349,7 +290,7 @@ provisoriamente em maio de 2027 e deverá ser ajustada ao calendário acadêmico
 		\node[demanda] at (0,-5.1) {Avaliação e documentação};
 		\draw[barra] (11.99,-5.25) rectangle (13.38,-4.95);
 
-		\node[demanda] at (0,-5.82) {\textbf{Entrega do TCC2 (prevista)}};
+		\node[demanda] at (0,-5.82) {\textbf{Entrega final}};
 		\filldraw[black] (12.725,-5.82) -- ++(0.13,0.13) -- ++(0.13,-0.13)
 			-- ++(-0.13,-0.13) -- cycle;
 	\end{tikzpicture}
@@ -359,18 +300,18 @@ provisoriamente em maio de 2027 e deverá ser ajustada ao calendário acadêmico
 
 \begin{table}[htbp]
 	\centering
-	\caption{Cronograma preliminar de desenvolvimento do RecebeAPI.}
+	\caption{Fases propostas para o desenvolvimento do RecebeAPI.}
 	\label{tab:proximas-etapas}
 	\small
 	\begin{tabular}{|p{2.2cm}|p{7.2cm}|p{4.4cm}|}
 		\hline
-		\textbf{Período} & \textbf{Atividades prioritárias} & \textbf{Marco de saída} \\ \hline
-		Dezembro de 2026 & Registrar decisões sobre retenção de imagens, permissões, API Keys, tentativas e idempotência; criar a aplicação, o ambiente local, o cadastro mínimo e a autorização por condomínio. & Aplicação inicia localmente; decisões e testes básicos de acesso documentados. \\ \hline
-		Janeiro de 2027 & Implementar recebimento e validação de imagens, leitura de códigos antes do OCR, extração de campos e registro de confiança. & Foto válida percorre leitura reproduzível; formatos inválidos são rejeitados sem registro. \\ \hline
-		Fevereiro de 2027 & Implementar validação com o cadastro, confirmação/correção, estados de processamento, registro da encomenda, local padrão e histórico. & Encomendas só são registradas após validação; leituras pendentes não geram sucesso definitivo. \\ \hline
-		Março de 2027 & Disponibilizar endpoints autenticados para envio, consulta, histórico e retirada; construir a PWA de referência e integrar seu fluxo à API. & Jornada demonstrável pela API e pela PWA, com autorização e transições de estado testadas. \\ \hline
-		Abril de 2027 & Implementar adaptadores de notificação e webhooks de entrada/saída; rastrear tentativas, falhas e eventos sem desfazer registros já persistidos. & Integrações simuladas demonstram sucesso e falha; notificações não são reportadas como entregues sem confirmação. \\ \hline
-		Maio de 2027 & Executar testes integrados e de segurança, preparar conjunto anonimizado com gabarito, medir as métricas previstas, finalizar documentação e roteiro de demonstração e entregar o TCC2 conforme o calendário acadêmico. & MVP reproduzível, evidências e limitações documentadas, demonstração pronta e TCC2 entregue. \\ \hline
+		\textbf{Etapa} & \textbf{Atividades prioritárias} & \textbf{Marco de saída} \\ \hline
+		Fase 0 -- Decisões e base & Registrar decisões sobre retenção de imagens, permissões, API Keys, tentativas e idempotência; criar a aplicação, o ambiente local, o cadastro mínimo e a autorização por condomínio. & Aplicação inicia localmente; decisões e testes básicos de acesso documentados. \\ \hline
+		Fase 1 -- Leitura & Implementar recebimento e validação de imagens, leitura de códigos antes do OCR, extração de campos e registro de confiança. & Foto válida percorre leitura reproduzível; formatos inválidos são rejeitados sem registro. \\ \hline
+		Fase 2 -- Registro & Implementar validação com o cadastro, confirmação/correção, estados de processamento, registro da encomenda, local padrão e histórico. & Encomendas só são registradas após validação; leituras pendentes não geram sucesso definitivo. \\ \hline
+		Fase 3 -- API e PWA & Disponibilizar endpoints autenticados para envio, consulta, histórico e retirada; construir a PWA de referência e integrar seu fluxo à API. & Jornada demonstrável pela API e pela PWA, com autorização e transições de estado testadas. \\ \hline
+		Fase 4 -- Integrações e revisão & Implementar adaptadores de notificação e webhooks de entrada/saída; rastrear tentativas, falhas e eventos sem desfazer registros já persistidos; preparar a versão do texto para revisão do orientador. & Integrações simuladas demonstram sucesso e falha; notificações não são reportadas como entregues sem confirmação; versão do texto submetida para revisão. \\ \hline
+		Fase 5 -- Avaliação e entrega & Incorporar correções da revisão, reservar margem para ajustes, executar testes integrados e de segurança, preparar conjunto anonimizado com gabarito, medir as métricas previstas, finalizar documentação e preparar o roteiro de demonstração. & MVP reproduzível, evidências e limitações documentadas e demonstração pronta. \\ \hline
 	\end{tabular}
 \end{table}
 
@@ -391,5 +332,5 @@ validação. Essa distinção orienta a continuidade do trabalho e permite que o
 resultados finais sejam sustentados por evidências reproduzíveis.
 Lembretes, expiração automática, relatórios ampliados e processamento de várias
 fotos permanecem no pós-MVP; a implantação em produção também não está incluída
-neste cronograma. Os períodos devem ser revistos conforme a disponibilidade da
-equipe e o calendário acadêmico.
+neste plano. A duração de cada fase poderá ser ajustada conforme a
+disponibilidade para implementação e revisão.
