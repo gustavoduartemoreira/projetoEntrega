@@ -1,161 +1,164 @@
-# Diagrama Entidade-Relacionamento — RecebeAPI
+# DER mínimo para o MVP — RecebeAPI
 
-O DER abaixo é um **modelo lógico inicial** derivado dos requisitos e do plano de domínio. Ele não deve ser interpretado como esquema de banco já implementado. Chaves, cardinalidades, campos obrigatórios, retenção e políticas de acesso precisam ser confirmados durante o projeto do banco.
+Este documento apresenta uma proposta mínima de banco relacional para o
+funcionamento essencial do MVP. Ele não é um esquema implementado.
+
+O modelo evita tabelas específicas de evolução, como lembretes, relatórios,
+assinaturas de webhook e histórico separado de locais. Informações de
+processamento, registro, alteração de estado e entrega são reduzidas às
+entidades necessárias às consultas e regras básicas.
 
 ```mermaid
 erDiagram
     CONDOMINIO {
-        uuid id PK
+        bigint id PK
         string nome
-        string configuracao
-        datetime criado_em
     }
 
     UNIDADE {
-        uuid id PK
-        uuid condominio_id FK
-        string bloco
+        bigint id PK
+        bigint condominio_id FK
         string identificacao
-        boolean ativa
     }
 
     MORADOR {
-        uuid id PK
+        bigint id PK
+        bigint unidade_id FK
         string nome
         string telefone
-        string email
-        string status
-    }
-
-    MORADOR_UNIDADE {
-        uuid morador_id PK, FK
-        uuid unidade_id PK, FK
-        datetime vinculado_em
-        datetime encerrado_em
     }
 
     PORTEIRO {
-        uuid id PK
-        uuid condominio_id FK
+        bigint id PK
+        bigint condominio_id FK
         string nome
-        string telefone
         boolean ativo
     }
 
     LOCAL_ARMAZENAMENTO {
-        uuid id PK
-        uuid condominio_id FK
-        string area
-        string identificador
+        bigint id PK
+        bigint condominio_id FK
+        string nome
         boolean padrao
-        boolean ativo
-    }
-
-    ENCOMENDA {
-        uuid id PK
-        uuid unidade_id FK
-        uuid morador_id FK
-        uuid porteiro_id FK
-        uuid local_atual_id FK
-        string remetente
-        string codigo_rastreamento
-        string transportadora
-        string status
-        datetime recebida_em
-        datetime retirada_em
-        datetime criada_em
     }
 
     PROCESSAMENTO_IMAGEM {
-        uuid id PK
-        uuid encomenda_id FK
+        bigint id PK
+        bigint condominio_id FK
+        bigint unidade_informada_id FK
         string referencia_imagem
-        string resultado_codigo
-        string texto_extraido
-        decimal confianca
+        string dados_lidos
+        smallint confianca
         string status
-        datetime processado_em
+        datetime criado_em
     }
 
-    NOTIFICACAO {
-        uuid id PK
-        uuid encomenda_id FK
-        uuid morador_id FK
-        string canal
+    ENCOMENDA {
+        bigint id PK
+        bigint processamento_id FK
+        bigint unidade_id FK
+        bigint morador_id FK
+        bigint porteiro_id FK
+        bigint local_id FK
+        string remetente
+        string codigo_rastreamento
         string status
-        datetime criada_em
-        datetime entregue_em
+        datetime recebida_em
+        datetime retirada_em
     }
 
-    TENTATIVA_NOTIFICACAO {
-        uuid id PK
-        uuid notificacao_id FK
-        int numero_tentativa
-        string resultado
-        string identificador_provedor
-        datetime tentada_em
-    }
-
-    EVENTO_ENCOMENDA {
-        uuid id PK
-        uuid encomenda_id FK
+    EVENTO {
+        bigint id PK
+        bigint encomenda_id FK
+        bigint porteiro_id FK
         string tipo
-        string detalhes
+        string descricao
         datetime ocorrido_em
     }
 
+    NOTIFICACAO {
+        bigint id PK
+        bigint encomenda_id FK
+        string canal
+        string status
+        datetime criada_em
+        datetime enviada_em
+    }
+
     CLIENTE_API {
-        uuid id PK
-        uuid condominio_id FK
+        bigint id PK
+        bigint condominio_id FK
         string nome
         string chave_hash
         boolean ativo
-        datetime criada_em
     }
 
-    ASSINATURA_WEBHOOK {
-        uuid id PK
-        uuid cliente_api_id FK
-        string endpoint
-        string eventos
-        boolean ativo
-    }
-
-    ENTREGA_WEBHOOK {
-        uuid id PK
-        uuid assinatura_id FK
-        uuid evento_id FK
-        string status
-        int tentativas
-        datetime ultima_tentativa_em
-    }
-
-    CONDOMINIO ||--|{ UNIDADE : possui
+    CONDOMINIO ||--o{ UNIDADE : possui
     CONDOMINIO ||--o{ PORTEIRO : autoriza
     CONDOMINIO ||--o{ LOCAL_ARMAZENAMENTO : configura
     CONDOMINIO ||--o{ CLIENTE_API : integra
-    MORADOR ||--o{ MORADOR_UNIDADE : vincula
-    UNIDADE ||--o{ MORADOR_UNIDADE : associa
+    CONDOMINIO ||--o{ PROCESSAMENTO_IMAGEM : recebe
+    UNIDADE ||--o{ MORADOR : abriga
+    UNIDADE o|--o{ PROCESSAMENTO_IMAGEM : informa
+    PROCESSAMENTO_IMAGEM o|--o| ENCOMENDA : origina
     UNIDADE ||--o{ ENCOMENDA : recebe
-    MORADOR ||--o{ ENCOMENDA : destinatario
+    MORADOR o|--o{ ENCOMENDA : destinatario
     PORTEIRO o|--o{ ENCOMENDA : registra
-    LOCAL_ARMAZENAMENTO o|--o{ ENCOMENDA : local_atual
-    ENCOMENDA ||--|{ PROCESSAMENTO_IMAGEM : processada_em
+    LOCAL_ARMAZENAMENTO o|--o{ ENCOMENDA : armazenada
+    ENCOMENDA ||--o{ EVENTO : possui
+    PORTEIRO o|--o{ EVENTO : executa
     ENCOMENDA ||--o{ NOTIFICACAO : gera
-    MORADOR ||--o{ NOTIFICACAO : recebe
-    NOTIFICACAO ||--o{ TENTATIVA_NOTIFICACAO : possui
-    ENCOMENDA ||--|{ EVENTO_ENCOMENDA : registra
-    CLIENTE_API ||--o{ ASSINATURA_WEBHOOK : configura
-    ASSINATURA_WEBHOOK ||--o{ ENTREGA_WEBHOOK : recebe
-    EVENTO_ENCOMENDA ||--o{ ENTREGA_WEBHOOK : publica
 ```
 
-## Decisões e pontos de validação
+## Entidades do mínimo
 
-- `MORADOR_UNIDADE` permite representar vínculos de moradores com unidades ao longo do tempo. Se o domínio limitar cada morador a uma única unidade, o relacionamento pode ser simplificado.
-- `ENCOMENDA.morador_id` guarda o destinatário validado no momento do registro, enquanto `unidade_id` preserva a unidade associada. As regras para encomendas sem destinatário identificado devem ser resolvidas antes de permitir persistência definitiva.
-- `PROCESSAMENTO_IMAGEM` armazena referência à imagem, resultados de código/OCR e confiança; o conteúdo binário pode ficar em armazenamento de objetos, não necessariamente no banco relacional.
-- `EVENTO_ENCOMENDA` dá suporte à consulta do histórico. A estrutura de `detalhes` precisa ser definida (por exemplo, JSON com esquema versionado) antes de implementação.
-- `CLIENTE_API.chave_hash` representa o armazenamento de uma credencial protegida; a chave em texto puro não deve ser persistida.
-- `ASSINATURA_WEBHOOK` e `ENTREGA_WEBHOOK` atendem à integração de saída prevista para evolução. A entrega deve poder ser repetida sem duplicar efeitos no consumidor.
-- Os atributos de dados pessoais devem ser limitados ao necessário e sujeitos às políticas de acesso e retenção definidas para o sistema.
+| Entidade | Finalidade no MVP |
+|---|---|
+| `CONDOMINIO` | Limita dados e credenciais ao condomínio correto. |
+| `UNIDADE` | Identifica o destino da encomenda. |
+| `MORADOR` | Identifica o destinatário e seu telefone. |
+| `PORTEIRO` | Identifica quem registra ou confirma ações. |
+| `LOCAL_ARMAZENAMENTO` | Define o local atual e o local padrão. |
+| `PROCESSAMENTO_IMAGEM` | Guarda referência e resultado da leitura, inclusive fotos rejeitadas ou pendentes. |
+| `ENCOMENDA` | Representa somente registros definitivamente validados. |
+| `EVENTO` | Mantém o histórico de registro, leitura, confirmação, alteração de local e retirada. |
+| `NOTIFICACAO` | Registra uma solicitação de envio e seu estado conhecido. |
+| `CLIENTE_API` | Autentica PWA e aplicativos integradores por API Key. |
+
+## Campos que são necessários
+
+Somente os campos usados pelas regras do MVP foram mantidos:
+
+- Identificadores e chaves estrangeiras;
+- Nome e identificação administrativa;
+- Unidade, destinatário e telefone necessários ao cadastro mínimo;
+- Referência da imagem, dados lidos e confiança;
+- Status da encomenda, processamento e notificação;
+- Datas de recebimento, retirada e evento;
+- Hash da API Key, sem armazenar a chave em texto puro.
+
+Os nomes dos campos podem ser adaptados ao padrão do PostgreSQL, por exemplo
+`id`, `created_at`, `received_at` e `status`. O campo `dados_lidos` pode ser
+JSON ou dois campos separados para código e texto extraído. O JSON reduz
+tabelas, mas deve ter um esquema versionado.
+
+## Decisões importantes
+
+- `PROCESSAMENTO_IMAGEM` não é dependente de `ENCOMENDA`: uma foto pode ser
+  ilegível ou aguardando confirmação sem gerar um registro definitivo.
+- Quando o processamento é válido, `ENCOMENDA.processamento_id` associa o
+  registro à leitura que o originou.
+- `ENCOMENDA.morador_id` pode ser nulo durante o MVP, mas a regra de negócio
+  deve impedir que um registro definitivo seja concluído sem destinatário
+  identificado, conforme os dados confirmados pelo condomínio.
+- Alterações de local são registradas pelo tipo e pela descrição em `EVENTO`;
+  não é necessário duplicar esse histórico em uma tabela própria.
+- A imagem binária não precisa ficar no banco. `referencia_imagem` aponta para
+  armazenamento privado.
+- `NOTIFICACAO.status` guarda o resultado conhecido. Falhas do provedor não
+  alteram o status da encomenda.
+- A relação de morar em unidades é simplificada como `MORADOR.unidade_id`.
+  Históricos de mudança de unidade ou um morador em várias unidades exigiriam
+  uma tabela adicional.
+- Webhooks, lembretes, expiração configurável e relatórios ficam fora deste
+  modelo mínimo e podem ser adicionados em uma evolução posterior.
