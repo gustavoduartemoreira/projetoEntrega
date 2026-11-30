@@ -139,10 +139,39 @@ destinatário; \textit{LocalArmazenamento} representa onde o pacote permanece;
 e \textit{ProcessamentoImagem}, \textit{Notificacao} e \textit{EventoEncomenda}
 registram resultados técnicos e o histórico associado. A regra de que uma
 encomenda só pode ser registrada após a validação do destinatário e da unidade
-é uma invariante proposta para o fluxo. O modelo conceitual e suas associações
-estão detalhados no artefato de pesquisa `uml-classes-dominio.md`; eles ainda
-devem ser confirmados durante a implementação e não representam classes já
-implementadas.
+é uma invariante proposta para o fluxo.
+% A Figura~\ref{fig:modelo-dominio} apresenta uma visão simplificada dos principais conceitos de domínio e de suas associações. O modelo é conceitual e deve ser confirmado durante a implementação; ele não representa classes já implementadas.
+
+% \begin{figure}[htbp]
+% \centering
+% \caption{Visão simplificada do modelo de domínio do RecebeAPI.}
+% \label{fig:modelo-dominio}
+% \begin{tikzpicture}[
+%     conceito/.style={draw, align=center, minimum width=3cm, minimum height=0.8cm, font=\small},
+%     relacao/.style={font=\scriptsize, fill=white, inner sep=1pt}
+% ]
+%     \node[conceito] (condominio) at (0,0) {Condomínio};
+%     \node[conceito] (unidade) at (-5.2,-2) {Unidade};
+%     \node[conceito] (porteiro) at (0,-2) {Porteiro};
+%     \node[conceito] (local) at (4.2,-2) {Local de armazenamento};
+%     \node[conceito] (morador) at (-5.2,-4.5) {Morador};
+%     \node[conceito] (encomenda) at (0,-4.5) {Encomenda};
+%     \node[conceito] (notificacao) at (-3,-7) {Notificação};
+%     \node[conceito] (evento) at (3,-7) {Evento de encomenda};
+
+%     \draw (condominio) -- node[relacao, above] {organiza} (unidade);
+%     \draw (condominio) -- node[relacao, right] {autoriza} (porteiro);
+%     \draw (condominio) -- node[relacao, above] {configura} (local);
+%     \draw (unidade) -- node[relacao, left] {residência} (morador);
+%     \draw (unidade) -- node[relacao, above] {destino} (encomenda);
+%     \draw (porteiro) -- node[relacao, right] {registra} (encomenda);
+%     \draw (local) -- node[relacao, above] {armazena} (encomenda);
+%     \draw (morador) -- node[relacao, above] {destinatário} (encomenda);
+%     \draw (encomenda) -- node[relacao, below left] {comunicação} (notificacao);
+%     \draw (encomenda) -- node[relacao, below right] {histórico} (evento);
+% \end{tikzpicture}
+% \fonte{Elaborado pelo autor com base no modelo conceitual do projeto.}
+% \end{figure}
 
 \citeonline{vernon2024} apresenta uma organização em que o modelo de domínio é apoiado por serviços de aplicação e por mecanismos de interação com recursos externos. Com base nessa ideia, a Figura~\ref{fig:componentes_recebeapi} apresenta uma proposta de organização para o RecebeAPI. Os canais utilizam pontos de entrada da aplicação, que coordena os casos de uso e consulta o modelo de domínio. Para as operações técnicas, a aplicação recorre a mecanismos de leitura, persistência e comunicação, que podem ser acessados por contratos independentes de suas implementações.
 
@@ -305,7 +334,7 @@ As soluções analisadas atendem diretamente à gestão operacional de encomenda
 
 \subsection{Estudos acadêmicos relacionados}
 
-\citeonline{najafabadi2026} apresentam uma solução de identificação visual de volumes baseada em OCR para operações automatizadas em armazéns de grande porte. A proposta realiza a leitura direta dos identificadores impressos nas caixas por meio de OCR em hardware de borda, incorporando pré-processamento resistente à orientação dos objetos. Os autores testaram o sistema em dois varejistas alemães e obtiveram precisão entre 96\% e 98\%, com processamento entre 58 ms e 125 ms por leitura.
+\citeonline{najafabadi2026} apresentam uma solução de identificação visual de volumes baseada em OCR para operações automatizadas em armazéns de grande porte. A proposta realiza a leitura direta dos identificadores impressos nas caixas por meio de OCR em \textit{hardware} de borda, incorporando pré-processamento resistente à orientação dos objetos. Os autores testaram o sistema em dois varejistas alemães e obtiveram precisão entre 96\% e 98\%, com processamento entre 58 ms e 125 ms por leitura.
 
 Embora o contexto seja voltado à identificação industrial de volumes, o estudo é pertinente ao RecebeAPI por investigar OCR como alternativa à identificação por etiquetas e destacar a importância de robustez, baixo custo e processamento próximo ao tempo real. Enquanto o estudo trabalha em ambiente industrial de alto volume, o RecebeAPI aplica a leitura a etiquetas de encomendas em condomínios e diferencia-se ao combinar OCR, códigos de barras e confirmação humana antes da integração com sistemas clientes.
 

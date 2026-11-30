@@ -57,36 +57,36 @@ Para reduzir o esforço de quem recebe a encomenda, a foto pode chegar à API po
 	\caption{Canais de entrada da foto e notificação ao morador.}
 	\label{fig:canais}
 	\begin{tikzpicture}[x=1cm,y=1cm,
-		box/.style={draw, rounded corners, align=center, text width=2.8cm,
+		box/.style={draw, rounded corners, align=center, text width=3cm,
 			minimum height=1.05cm, inner sep=4pt, font=\small},
 		entrada/.style={box, fill=gray!8},
-		processo/.style={box, text width=3cm, fill=blue!5, minimum height=1.35cm},
-		notificacao/.style={box, text width=2.7cm, fill=green!5},
+		processo/.style={box, text width=4cm, fill=blue!5},
+		notificacao/.style={box, fill=green!5},
 		>=Stealth]
-		\node[entrada] (whatsapp) at (-5.3,1.7)
-			{\textbf{Canal 1}\\WhatsApp do porteiro};
-		\node[entrada] (pwa) at (-5.3,0)
-			{\textbf{Canal 2}\\PWA de referência};
-		\node[entrada] (app) at (-5.3,-1.7)
+		\node[entrada] (whatsapp) at (-4.2,0)
+			{\textbf{Canal 1}\\WhatsApp\\do porteiro};
+		\node[entrada] (pwa) at (0,0)
+			{\textbf{Canal 2}\\PWA\\de referência};
+		\node[entrada] (app) at (4.2,0)
 			{\textbf{Canal 3}\\Aplicativo do condomínio};
 
-		\node[processo] (api) at (-1.4,0)
-			{\textbf{RecebeAPI}\\Leitura, validação e registro};
-		\node[notificacao] (provedor) at (2.2,0)
+		\node[processo] (api) at (0,-2.3)
+			{\textbf{RecebeAPI}\\Leitura, validação\\e registro};
+		\node[notificacao] (provedor) at (0,-4.3)
 			{\textbf{Provedor}\\WhatsApp};
-		\node[notificacao] (morador) at (5.4,0)
+		\node[notificacao] (morador) at (0,-6.3)
 			{\textbf{Morador}};
 
-		\draw[->] (whatsapp.east) -- (-3.45,1.7) -- (-3.45,0) -- (api.west);
-		\draw[->] (pwa.east) -- (api.west);
-		\draw[->] (app.east) -- (-3.45,-1.7) -- (-3.45,0) -- (api.west);
-		\draw[->] (api.east) -- node[above, font=\footnotesize, align=center]
-			{Solicita\\envio} (provedor.west);
-		\draw[->] (provedor.east) -- node[above, font=\footnotesize, align=center]
-			{Encaminha\\mensagem} (morador.west);
+		\draw (whatsapp.south) |- (0,-1.3);
+		\draw (app.south) |- (0,-1.3);
+		\draw (pwa.south) -- (0,-1.3);
+		\draw[->] (0,-1.3) -- (api.north);
+		\draw[->] (api.south) -- node[right, font=\footnotesize]
+			{Solicita envio} (provedor.north);
+		\draw[->] (provedor.south) -- node[right, font=\footnotesize]
+			{Encaminha mensagem} (morador.north);
 	\end{tikzpicture}
-	\vspace{2mm}
-	{\small Fonte: elaborado pelo autor.}
+	\fonte{Elaborado pelo autor.}
 \end{figure}
 
 % Todos os canais usam o mesmo caso de uso de registro, de modo que as regras de negócio não dependem de como a foto chegou. Para diminuir ainda mais o esforço, o sistema adota um local de armazenamento padrão por condomínio, aceita a confirmação por resposta curta, permite informar a unidade junto da foto e rejeita fotos ilegíveis, pedindo uma nova.
@@ -169,6 +169,118 @@ Nesta seção, serão apresentados os requisitos funcionais e não funcionais do
 \end{quadro}
 
 
-% \section{Arquitetura proposta}
+\section{Arquitetura proposta}
+\label{sec:arquitetura-proposta}
 
-% Escrver sobre a arquitetura
+A Figura~\ref{fig:arquitetura-api} apresenta uma visão proposta dos componentes
+envolvidos no recebimento de encomendas. A PWA será desenvolvida em outro
+repositório e atua como cliente externo, assim como o aplicativo condominial e
+o provedor de WhatsApp. O proxy reverso recebe as requisições HTTPS e as
+encaminha à API; as respostas HTTP retornam aos clientes pelo mesmo proxy.
+
+\begin{figure}[htbp]
+	\centering
+	\caption{Arquitetura proposta para a RecebeAPI.}
+	\label{fig:arquitetura-api}
+	\resizebox{\linewidth}{!}{%
+	\begin{tikzpicture}[x=1cm,y=1cm,
+		box/.style={draw, rounded corners, align=center, text width=2.3cm,
+			minimum height=0.85cm, inner sep=3pt, font=\footnotesize},
+		externo/.style={box, fill=gray!8},
+		servico/.style={box, fill=blue!5},
+		dados/.style={box, fill=green!5},
+		>=Stealth]
+		\node[externo] (pwa) at (0,1.8) {PWA\\(outro repositório)};
+		\node[externo] (app) at (0,0) {Aplicativo\\condominial};
+		\node[externo] (whatsapp) at (0,-1.8) {Provedor\\de \mbox{WhatsApp}};
+		\node[servico] (proxy) at (3.4,0) {Proxy reverso\\/ HTTPS};
+		\node[servico] (api) at (6.8,0) {RecebeAPI\\validação e registro};
+		\node[servico] (leitura) at (10.3,1.8) {Leitura de códigos\\e OCR};
+		\node[dados] (banco) at (10.3,0) {PostgreSQL};
+		\node[dados] (imagens) at (10.3,-1.8) {Armazenamento\\de imagens};
+
+		\draw[<->] (pwa.east) -- (1.7,1.8) -- (1.7,0.25) -- (proxy.west |- 0,0.25);
+		\draw[<->] (app.east) -- (proxy.west);
+		\draw[<->] (whatsapp.east) -- (1.7,-1.8) -- (1.7,-0.25) -- (proxy.west |- 0,-0.25);
+		\draw[<->] (proxy.east) -- (api.west);
+		\draw[<->] (api.east |- 0,0.25) -- (8.55,0.25) -- (8.55,1.8) -- (leitura.west);
+		\draw[<->] (api.east) -- (banco.west);
+		\draw[<->] (api.east |- 0,-0.25) -- (8.55,-0.25) -- (8.55,-1.8) -- (imagens.west);
+	\end{tikzpicture}%
+	}
+	\vspace{2mm}
+	{\small Fonte: elaborado pelo autor.}
+\end{figure}
+
+A leitura de códigos e o OCR são representados como uma função da solução,
+sem pressupor um contêiner ou serviço separado. O envio de mensagens pela API
+ao provedor de WhatsApp ocorre em uma nova requisição de saída, distinta da
+resposta HTTP ao \textit{webhook} recebido. Os componentes e as tecnologias
+representam uma proposta para o desenvolvimento, não uma implantação já
+realizada.
+
+\subsection{Sequência de registro de encomenda}
+
+A Figura~\ref{fig:sequencia-api} detalha o fluxo proposto para uma requisição
+HTTP de registro por fotografia. Após validar a credencial e a imagem, a API
+solicita a leitura de códigos e o OCR e verifica os dados necessários no
+cadastro. O resultado é encaminhado pelo proxy ao cliente: registro concluído,
+confirmação necessária ou falha. A confirmação pendente não representa uma
+encomenda registrada definitivamente.
+
+\begin{figure}[htbp]
+	\centering
+	\caption{Sequência proposta para o processamento de uma fotografia.}
+	\label{fig:sequencia-api}
+	\resizebox{\linewidth}{!}{%
+	\begin{tikzpicture}[x=1cm,y=1cm,
+		participante/.style={draw, rounded corners, align=center,
+			text width=2.05cm, minimum height=0.75cm, inner sep=2pt,
+			fill=blue!5, font=\small},
+		msg/.style={font=\scriptsize, fill=white, inner sep=1pt},
+		>=Stealth]
+		\node[participante] (cliente) at (0,0) {Cliente HTTP};
+		\node[participante] (proxy) at (2.9,0) {Proxy reverso\\/ HTTPS};
+		\node[participante] (api) at (5.8,0) {RecebeAPI};
+		\node[participante] (leitor) at (8.7,0) {Leitura\\e OCR};
+		\node[participante] (banco) at (11.6,0) {PostgreSQL};
+
+		\foreach \x in {0,2.9,5.8,8.7,11.6}
+			\draw[densely dashed, gray] (\x,-0.4) -- (\x,-12.1);
+
+		\draw[->] (0,-0.9) -- node[msg,above] {Foto e credencial} (2.9,-0.9);
+		\draw[->] (2.9,-1.6) -- node[msg,above] {Encaminha} (5.8,-1.6);
+		\node[msg,align=center] at (5.8,-2.35) {Valida credencial\\e imagem};
+		\draw[->] (5.8,-3.1) -- node[msg,above] {Processa imagem} (8.7,-3.1);
+		\draw[->,dashed] (8.7,-3.8) -- node[msg,above] {Leituras} (5.8,-3.8);
+		\draw[->] (5.8,-4.5) -- node[msg,above] {Consulta cadastro} (11.6,-4.5);
+		\draw[->,dashed] (11.6,-5.2) -- node[msg,above] {Dados para validação} (5.8,-5.2);
+
+		\draw (-1.25,-5.7) rectangle (12.85,-11.9);
+		\node[anchor=north west,font=\scriptsize\bfseries] at (-1.2,-5.75)
+			{alt: dados suficientes e validados};
+		\draw[->] (5.8,-6.45) -- node[msg,above] {Registra encomenda} (11.6,-6.45);
+		\draw[->,dashed] (11.6,-7.05) -- node[msg,above] {Registro confirmado} (5.8,-7.05);
+		\draw[->,dashed] (5.8,-7.65) -- node[msg,above] {Registrada} (2.9,-7.65);
+		\draw[->,dashed] (2.9,-8.05) -- node[msg,above] {Registrada} (0,-8.05);
+
+		\draw[dashed] (-1.25,-8.3) -- (12.85,-8.3);
+		\node[anchor=north west,font=\scriptsize\bfseries] at (-1.2,-8.35)
+			{confirmação necessária};
+		\draw[->,dashed] (5.8,-9.05) -- node[msg,above] {Pendente} (2.9,-9.05);
+		\draw[->,dashed] (2.9,-9.5) -- node[msg,above] {Pendente} (0,-9.5);
+
+		\draw[dashed] (-1.25,-9.8) -- (12.85,-9.8);
+		\node[anchor=north west,font=\scriptsize\bfseries] at (-1.2,-9.85)
+			{imagem ilegível ou dados insuficientes};
+		\draw[->,dashed] (5.8,-10.65) -- node[msg,above] {Falha} (2.9,-10.65);
+		\draw[->,dashed] (2.9,-11.1) -- node[msg,above] {Falha} (0,-11.1);
+	\end{tikzpicture}%
+	}
+	\vspace{2mm}
+	{\small Fonte: elaborado pelo autor.}
+\end{figure}
+
+O diagrama concentra-se na resposta ao cliente HTTP. Após o registro
+definitivo, a solicitação de notificação ao morador constitui uma integração
+separada; uma falha no envio não desfaz o registro da encomenda.

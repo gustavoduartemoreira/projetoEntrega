@@ -12,7 +12,7 @@ O fluxo especificado prioriza a leitura de QR Codes e códigos de barras antes d
 informação insuficiente exigem confirmação ou correção pelo porteiro, mas essas exceções não são detalhadas no diagrama para preservar a visualização do fluxo principal. O limiar de 40\% é uma regra inicial de projeto, não um valor calibrado nem uma garantia de acerto; sua adequação deverá ser avaliada com um conjunto de imagens acompanhado de gabarito.
 
 O levantamento consolidou 20 requisitos funcionais e 8 não funcionais. O
-roadmap atual associa os 28 requisitos a 14 itens de planejamento e 52 tarefas.
+\textit{roadmap} atual associa os 28 requisitos a 14 itens de planejamento e 52 tarefas.
 A cobertura de 100\% refere-se à existência de vínculos nessa matriz entre
 requisitos, itens do plano e tarefas; não mede completude, implementação,
 teste ou qualidade dos requisitos.
@@ -195,9 +195,9 @@ Como perspectiva de publicação, foi proposta uma arquitetura para produção, 
 
 Na Figura~\ref{fig:ambiente-producao}, os componentes de dados e imagens estão representados em uma rede privada. Banco, segredos e armazenamento não devem receber tráfego público diretamente. A API mantém estado de negócio no banco e os provedores externos são isolados por adaptadores, com falhas registradas sem interpretação incorreta da entrega.
 
-A Tabela~\ref{tab:ambiente-producao} resume as responsabilidades previstas para essa evolução.
+O quadro~\ref{tab:ambiente-producao} resume as responsabilidades previstas para essa evolução.
 
-\begin{table}[htbp]
+\begin{quadro}[htbp]
 	\centering
 	\caption{Componentes previstos na proposta de ambiente de produção.}
 	\label{tab:ambiente-producao}
@@ -211,15 +211,16 @@ A Tabela~\ref{tab:ambiente-producao} resume as responsabilidades previstas para 
 		Segredos e observabilidade & Proteger credenciais fora das imagens e do código; registrar métricas e eventos operacionais sem dados desnecessários. \\ \hline
 		Operação & Definir provedor, custos, capacidade, metas de serviço e recuperação antes de qualquer implantação. \\ \hline
 	\end{tabular}
-\end{table}
+\end{quadro}
 
-A Tabela~\ref{tab:resultados-preliminares} sintetiza as evidências já
+O quadro~\ref{tab:resultados-preliminares} sintetiza as evidências já
 documentadas e o que elas permitem concluir nesta etapa.
 
-\begin{table}[htbp]
+\begin{quadro}[htbp]
 	\centering
 	\caption{Síntese dos resultados preliminares do RecebeAPI.}
 	\label{tab:resultados-preliminares}
+	\fonte{Elaborado pelo autor.}
 	\small
 	\begin{tabular}{|p{3.1cm}|p{10.7cm}|}
 		\hline
@@ -231,13 +232,13 @@ documentadas e o que elas permitem concluir nesta etapa.
 		Produção futura & Arquitetura conceitual com API stateless, PostgreSQL gerenciado e armazenamento privado; não implantada e fora do escopo atual do MVP. \\ \hline
 		% Avaliação & Foram definidas métricas para qualidade por campo, confirmação manual, identificação incorreta, tempo, esforço, canais e cobertura de testes; ainda não há medições. \\ \hline
 	\end{tabular}
-\end{table}
+\end{quadro}
 
 \section{Próximos passos}
 \label{sec:proximos-passos}
 
 As fases seguintes foram organizadas a partir das dependências entre as atividades planejadas. A distribuição considera uma sequência em meses, sem definir períodos absolutos ou duração fixa. A
-Figura~\ref{fig:cronograma-desenvolvimento} e a Tabela~\ref{tab:proximas-etapas} apresentam as fases, os principais trabalhos previstos e seus critérios de saída.
+Figura~\ref{fig:cronograma-desenvolvimento} e o Quadro~\ref{tab:proximas-etapas} apresentam as fases, os principais trabalhos previstos e seus critérios de saída.
 
 \begin{figure}[htbp]
 	\centering
@@ -298,7 +299,7 @@ Figura~\ref{fig:cronograma-desenvolvimento} e a Tabela~\ref{tab:proximas-etapas}
 	\fonte{Elaborado pelo autor com base no quadro de demandas do projeto; cronograma proposto.}
 \end{figure}
 
-\begin{table}[htbp]
+\begin{quadro}[htbp]
 	\centering
 	\caption{Fases propostas para o desenvolvimento do RecebeAPI.}
 	\label{tab:proximas-etapas}
@@ -313,7 +314,7 @@ Figura~\ref{fig:cronograma-desenvolvimento} e a Tabela~\ref{tab:proximas-etapas}
 		Fase 4 -- Integrações e revisão & Implementar adaptadores de notificação e webhooks de entrada/saída; rastrear tentativas, falhas e eventos sem desfazer registros já persistidos; preparar a versão do texto para revisão do orientador. & Integrações simuladas demonstram sucesso e falha; notificações não são reportadas como entregues sem confirmação; versão do texto submetida para revisão. \\ \hline
 		Fase 5 -- Avaliação e entrega & Incorporar correções da revisão, reservar margem para ajustes, executar testes integrados e de segurança, preparar conjunto anonimizado com gabarito, medir as métricas previstas, finalizar documentação e preparar o roteiro de demonstração. & MVP reproduzível, evidências e limitações documentadas e demonstração pronta. \\ \hline
 	\end{tabular}
-\end{table}
+\end{quadro}
 
 Na etapa de avaliação, o acerto dos campos extraídos, a taxa de confirmação
 manual e a taxa de identificação incorreta devem ser calculados sobre um
@@ -327,7 +328,7 @@ generalizar além do conjunto avaliado.
 
 Até a realização desses testes, as métricas constituem critérios de avaliação,
 não resultados alcançados. Da mesma forma, funcionalidades previstas no
-roadmap só deverão ser apresentadas como concluídas após implementação e
+\textit{roadmap} só deverão ser apresentadas como concluídas após implementação e
 validação. Essa distinção orienta a continuidade do trabalho e permite que os
 resultados finais sejam sustentados por evidências reproduzíveis.
 Lembretes, expiração automática, relatórios ampliados e processamento de várias
