@@ -1,0 +1,128 @@
+\chapter{Suporte Tecnológico}
+
+
+Este capítulo lista as ferramentas tecnológicas que serão adotadas inicialmente no desenvolvimento da RecebeAPI, com o objetivo de fornecer um ambiente de desenvolvimento consistente e fácil de reproduzir. A técnica de separação entre o domínio e a infraestrutura deve permitir que a substituição de componentes externos ocorra sem impactar as regras de negócio.
+
+A Seção \ref{sec:ferramentas-apoio} especifica as ferramentas de apoio à redação e ao versionamento. A Seção \ref{sec:ferramentas-desenvolvimento} detalha os recursos usados na implementação e nos testes da \textit{Application Programming Interface} (API). A Seção \ref{sec:resumo-suporte} resume as ferramentas em um quadro.
+
+\section{Ferramentas de Apoio e Controle}
+\label{sec:ferramentas-apoio}
+
+Nesta seção são descritas as ferramentas que serão utilizadas para a redação do documento, o versionamento do código e a organização do projeto.
+
+\subsection{LaTeX}
+
+O \LaTeX{} é o sistema de confecção de documentos, utilizado em trabalhos acadêmicos e científicos \cite{latex2026}. Ele permite separar o conteúdo da formatação, garantindo consistência visual e facilitando a manutenção do documento ao longo do desenvolvimento do projeto.
+
+\subsection{Git e GitHub}
+
+O Git é o sistema de controle de versão \cite{git2026} e será utilizado para registrar a evolução do código e da documentação. O GitHub hospeda o repositório do projeto e oferece recursos de rastreamento de tarefas (\textit{issues}), revisão de alterações e integração contínua \cite{github2026}. Esses recursos permitem manter a rastreabilidade das decisões e das entregas, que importante para a condução de um trabalho de forma individual é importante, além de servir como registro histórico do processo de desenvolvimento \cite{scrumsolo2016}.
+
+\subsection{Visual Studio Code}
+
+O editor de código Visual Studio Code mantido pela Microsoft, fornece suporte a diversas linguagens de programação, integração com sistemas de controle de versão, como é integrado com GitHub, e extensões para \LaTeX{}. Ele será utilizado para facilitar a edição, a organização e o versionamento do projeto.
+
+\subsection{Mermaid}
+
+Mermaid será utilizado para apoiar a criação de diagramas e gráficos. Essa ferramenta permite que os diagramas sejam versionados junto com o código e a documentação, facilitando a manutenção e a atualização das figuras ao longo do desenvolvimento do projeto.
+
+\section{Ferramentas de Desenvolvimento}
+\label{sec:ferramentas-desenvolvimento}
+
+Esta seção descreve os recursos tecnológicos que serão utilizados na implementação do projeto e nos testes da API. A arquitetura segue o \textit{Domain-Driven Design} (DDD) \cite{evans2003}, de modo que as ferramentas de infraestrutura, como banco de dados, \textit{Optical Character Recognition} (OCR) e mensageria, ficarão isoladas da camada de domínio.
+
+\subsection{Python}
+
+O Python é uma linguagem de programação de alto nível, de tipagem dinâmica, e possui bibliotecas de processamento de imagens, como OpenCV \cite{opencv2026}, e de OCR, como Tesseract \cite{tesseract2026}. Conta também com vasta documentação e comunidade ativa \cite{python2026} o que diminui a dificuldade na resolução de possíveis problemas, além de reduzir o esforço de integração.
+
+A aplicação do DDD em Python deve seguir os princípios de separação de responsabilidades e isolamento da lógica de domínio. A fim de garantir esse isolamento, as entidades e os \textit{Value Objects} são implementados com classes e \textit{dataclasses} imutáveis, enquanto os repositórios são definidos como interfaces abstratas na camada de domínio. As anotações de tipo, combinadas a uma ferramenta de verificação estática, ajudam a manter as invariantes do domínio, compensando a ausência de tipagem obrigatória da linguagem.
+
+\subsection{FastAPI}
+
+O FastAPI é um \textit{framework} para construção de APIs REST em Python, baseado em anotações de tipo e em operações assíncronas \cite{fastapi2026}. Ele gera automaticamente a documentação interativa no padrão OpenAPI \cite{openapi2026}, o que atende ao requisito de documentação da API e facilita a integração por empresas de software condominial. Também oferece mecanismos de injeção de dependências, utilizados para ligar os casos de uso às implementações concretas dos repositórios e dos serviços externos. O FastAPI compõe a camada de interface da aplicação, sem conter regras de negócio.
+
+% \subsection{Pydantic}
+
+% O Pydantic é uma biblioteca de validação de dados baseada em anotações de tipo \cite{pydantic2026}. É utilizada para definir e validar os contratos de entrada e saída dos \textit{endpoints}, como os dados de registro de encomendas e as cargas dos \textit{webhooks}, impedindo que dados malformados cheguem à camada de aplicação.
+
+\subsection{PostgreSQL}
+
+O PostgreSQL é um sistema gerenciador de banco de dados relacional de código aberto, reconhecido por sua robustez, conformidade com o padrão \textit{Structured Query Language} (SQL) e suporte a transações \cite{postgresql2026}. Será utilizado para persistir em tabelas de banco de dados as informações sobre encomendas, moradores, unidades, notificações e o histórico de eventos, atendendo aos requisitos de rastreabilidade e auditoria.
+
+% \subsection{SQLAlchemy e Alembic}
+
+% O SQLAlchemy é uma biblioteca de mapeamento objeto-relacional (ORM) para Python \cite{sqlalchemy2026}. Na arquitetura proposta, seu uso fica restrito à camada de infraestrutura, onde as implementações dos repositórios convertem os modelos de persistência em objetos de domínio. O Alembic, ferramenta de migração de esquemas construída sobre o SQLAlchemy, versiona as alterações do banco de dados e permite reproduzi-las em diferentes ambientes \cite{alembic2026}.
+
+\subsection{OpenCV}
+
+O OpenCV é uma biblioteca de código aberto de visão computacional, com interface para Python \cite{opencv2026}. Utilizada no processamento de imagens, também é empregada em operações de pré-processamento como redução de ruído, binarização, correção de orientação e conversão para tons de cinza. Operações comumente empregadas para melhorar a qualidade da imagem antes da leitura de códigos e do OCR.
+
+% \subsection{Leitura de QR Code e código de barras}
+
+% Os requisitos preveem a leitura de QR Codes e códigos de barras antes do OCR, priorizando identificadores únicos da encomenda quando consistentes. Para essa etapa, será utilizada uma biblioteca Python de decodificação de códigos, como a \texttt{pyzbar} ou a \texttt{zxing-cpp}, encapsulada em uma interface própria. A escolha definitiva entre as opções será feita com base em testes comparativos com imagens de etiquetas, registrados na avaliação do protótipo.
+
+\subsection{Tesseract OCR}
+
+O Tesseract é um mecanismo de OCR de código aberto, capaz de reconhecer texto em diversos idiomas \cite{tesseract2026}. Será usado com o Python para extrair os dados da etiqueta como: destinatário, remetente, unidade e código de rastreamento das etiquetas. Ele será usado por meio de uma interface do domínio, assim o Tesseract pode ser substituído por um serviço de OCR em nuvem, um serviço de Inteligência Artificial, sem impacto nas regras de negócio.
+
+% \subsection{WhatsApp Business Platform}
+
+% A notificação ao morador utiliza o WhatsApp como canal prioritário. A integração pode ser feita pela API oficial da plataforma \cite{whatsapp2026} ou por um provedor intermediário, como os citados no plano de arquitetura. O acesso ao canal depende de credenciais, aprovação de modelos de mensagem e custos do provedor; por isso, a integração é isolada em um adaptador, e nos testes automatizados é substituída por uma implementação simulada. A validação com um provedor real será tratada como etapa posterior, condicionada à disponibilidade dessas credenciais.
+
+% \subsection{Pytest e HTTPX}
+
+% O \texttt{pytest} é o \textit{framework} de testes adotado para a validação das regras de domínio, dos casos de uso e dos \textit{endpoints} \cite{pytest2026}. Seus recursos de parametrização e \textit{fixtures} facilitam a escrita de testes das regras de negócio, como o avanço do ciclo de vida da encomenda sem retorno a estados anteriores e a impossibilidade de notificar uma encomenda já retirada. O HTTPX é um cliente HTTP para Python que permite exercitar a API em testes de integração \cite{httpx2026}. As integrações externas são substituídas por \textit{mocks} ou implementações simuladas, tornando os testes determinísticos.
+
+% \subsection{Ruff e verificação estática de tipos}
+
+% O Ruff é um \textit{linter} e formatador de código Python \cite{ruff2026}, utilizado para padronizar o estilo e detectar problemas comuns. Complementarmente, uma ferramenta de verificação estática de tipos, como \texttt{mypy} ou \texttt{pyright}, valida as anotações de tipo, o que reforça a consistência do modelo de domínio.
+
+\subsection{PWA \textit{Progressive Web App}}
+
+A entrada de fotos pela web será feita por uma \textit{Progressive Web App} (PWA), uma aplicação web que pode ser instalada na tela inicial do celular e acessa recursos do aparelho, como a câmera, sem passar por uma loja de aplicativos \cite{mdnpwa2026}. Ela pode ser desenvolvida utilizando \textit{HyperText Markup Language} (HTML) e outras ferramentas \textit{web}, usando a captura de mídia do navegador. A PWA permite ao porteiro enviar a foto sem instalar nada, serve como canal de aquisição de imagens para o sistema.
+
+\subsection{Docker e Docker Compose}
+
+O Docker é uma plataforma que empacota a aplicação e suas dependências em contêineres isolados, garantindo comportamento consistente entre ambientes \cite{docker2026}. O Docker Compose orquestra múltiplos serviços, como a API e o banco de dados PostgreSQL, a partir de um arquivo de configurações.
+
+\subsection{Postman}
+
+O Postman, ou ferramenta equivalente de cliente HTTP, é usado para a exploração manual dos \textit{endpoints} no desenvolvimento e para a demonstração do fluxo completo.
+
+\section{Resumo do Capítulo}
+\label{sec:resumo-suporte}
+
+O Quadro \ref{quad:ferramentas} resume as ferramentas adotadas, sua finalidade, a camada da arquitetura em que atuam e a versão adotada.
+
+\begin{quadro}[htbp]
+	\centering
+	\begin{minipage}{1.0\textwidth} % Ajuste a largura conforme necessário
+	\caption{Ferramentas utilizadas no desenvolvimento da RecebeAPI.}
+	\label{quad:ferramentas}
+	\small
+	\begin{tabular}{|p{3.2cm}|p{5.8cm}|p{2.2cm}|p{2.2cm}|}
+		\hline
+		\textbf{Ferramenta} & \textbf{Finalidade} & \textbf{Camada} & \textbf{Versão} \\ \hline
+		LaTeX \footnote{Disponível em: \url{https://www.latex-project.org/}. Acesso em: 23 out. 2026.} & Redação do documento em \LaTeX{} & Apoio & 2023 \\ \hline
+		\href{https://git-scm.com/}{Git}\footnote{Disponível em: \url{https://git-scm.com/}. Acesso em: 23 out. 2026.} & Versionamento do código & Apoio & Git 2.53 \\ \hline
+		\href{https://github.com/}{GitHub}\footnote{Disponível em: \url{https://github.com/}. Acesso em: 23 out. 2026.} & Hospedagem do código & Apoio & - \\ \hline
+		\href{https://code.visualstudio.com/}{Visual Studio Code}\footnote{Disponível em: \url{https://code.visualstudio.com/}. Acesso em: 23 out. 2026.} & Edição de código e integração com Git & Apoio & 1.105 \\ \hline
+		\href{https://mermaid.js.org/}{Mermaid}\footnote{Disponível em: \url{https://mermaid.js.org/}. Acesso em: 23 out. 2026.} & Diagramas versionados & Apoio & 11 \\ \hline
+		\href{https://www.python.org/}{Python}\footnote{Disponível em: \url{https://www.python.org/}. Acesso em: 23 out. 2026.} & Linguagem de implementação & Todas & 3.12 \\ \hline
+		\href{https://fastapi.tiangolo.com/}{FastAPI}\footnote{Disponível em: \url{https://fastapi.tiangolo.com/}. Acesso em: 23 out. 2026.} & API REST & Interface & FastAPI \\ \hline
+		\href{https://spec.openapis.org/oas/v3.1.0}{OpenAPI}\footnote{Disponível em: \url{https://spec.openapis.org/oas/v3.1.0}. Acesso em: 23 out. 2026.} & Especificação da API & Interface & 3.1 \\ \hline
+		% \href{https://pydantic-docs.helpmanual.io/}{Pydantic}\footnote{\url{https://pydantic-docs.helpmanual.io/}} & Validação dos contratos de entrada e saída & Interface & 2.10 \\ \hline
+		\href{https://www.postgresql.org/}{PostgreSQL}\footnote{Disponível em: \url{https://www.postgresql.org/}. Acesso em: 23 out. 2026.} & Persistência de encomendas e histórico de eventos & Infraestrutura & 16 \\ \hline
+		% \href{https://www.sqlalchemy.org/}{SQLAlchemy} e \href{https://alembic.sqlalchemy.org/}{Alembic}\footnote{\url{https://www.sqlalchemy.org/}, \url{https://alembic.sqlalchemy.org/}} & Mapeamento objeto-relacional e migrações & Infraestrutura \\ \hline
+		\href{https://opencv.org/}{OpenCV}\footnote{Disponível em: \url{https://opencv.org/}. Acesso em: 23 out. 2026.} & Pré-processamento das imagens das etiquetas & Infraestrutura & 4.10 \\ \hline
+		% \href{https://pypi.org/project/pyzbar/}{pyzbar} ou \href{https://github.com/zxing-cpp/zxing-cpp}{zxing-cpp}\footnote{\url{https://pypi.org/project/pyzbar/}, \url{https://github.com/zxing-cpp/zxing-cpp}} & Leitura de QR Code e código de barras & Infraestrutura \\ \hline
+		\href{https://github.com/tesseract-ocr/tesseract}{Tesseract OCR}\footnote{Disponível em: \url{https://github.com/tesseract-ocr/tesseract}. Acesso em: 23 out. 2026.} & Extração de texto & Infraestrutura & 5.3 \\ \hline
+		\href{https://developer.mozilla.org/pt-BR/docs/Web/Progressive_web_apps}{PWA}\footnote{Disponível em: \url{https://developer.mozilla.org/pt-BR/docs/Web/Progressive_web_apps}. Acesso em: 23 out. 2026.} & Cliente web de referência com captura pela câmera & Interface & HTML5 \\ \hline
+		% \href{https://www.whatsapp.com/business/api}{WhatsApp (API oficial ou provedor)}\footnote{\url{https://www.whatsapp.com/business/api}} & Notificação do morador & Infraestrutura \\ \hline
+		% \href{https://docs.pytest.org/}{Pytest} e \href{https://www.python-httpx.org/}{HTTPX}\footnote{\url{https://docs.pytest.org/}, \url{https://www.python-httpx.org/}} & Testes de domínio, casos de uso e \textit{endpoints} & Qualidade \\ \hline
+		% \href{https://github.com/charliermarsh/ruff}{Ruff} e \href{https://mypy.readthedocs.io/}{mypy}/\href{https://github.com/microsoft/pyright}{pyright}\footnote{\url{https://github.com/charliermarsh/ruff}, \url{https://mypy.readthedocs.io/}, \url{https://github.com/microsoft/pyright}} & Padronização de código e verificação de tipos & Qualidade \\ \hline
+		\href{https://www.docker.com/}{Docker}\footnote{Disponível em: \url{https://www.docker.com/}. Acesso em: 23 out. 2026.}\href{https://docs.docker.com/compose/}{Docker Compose}\footnote{Disponível em: \url{https://docs.docker.com/compose/}. Acesso em: 23 out. 2026.} & Ambiente reproduzível de desenvolvimento e testes & Ambiente & Docker 27; Compose 2 \\ \hline
+		\href{https://www.postman.com/}{Postman}\footnote{Disponível em: \url{https://www.postman.com/}. Acesso em: 23 out. 2026.} & Testes manuais e demonstração da API & Qualidade & 11 \\ \hline
+	\end{tabular}
+	\end{minipage}
+\end{quadro}
