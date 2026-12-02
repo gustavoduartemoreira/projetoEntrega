@@ -1,7 +1,8 @@
 # Decisões e recomendações iniciais da RecebeAPI
 
-**Status:** modelo inicial e contrato de planejamento; a aplicação ainda não
-foi implementada. As recomendações identificadas como pendentes não estão
+**Status:** modelo inicial e contrato de planejamento, com a implementação da
+API em andamento. As seções 4 e 5 registram decisões aprovadas e já
+implementadas; as recomendações identificadas como pendentes não estão
 aprovadas. Revisar este documento conforme os requisitos e testes evoluírem.
 
 Este documento complementa o [checklist de implementação](./checklist-implementacao-api.md)
@@ -147,7 +148,111 @@ confirmados durante a implementação. O modelo conceitual anterior em
 à composição de processamento e encomenda: um processamento pendente não
 pode depender da existência da encomenda.
 
-## 4. Recomendações para as demais decisões
+## 4. Credenciais e autorização — itens 0.04 e 0.05
+
+**Aprovado em 2026-12-02.** Implementado na RecebeAPI (perfis de chave,
+validade, rotação, registro de uso, CORS e autoria das ações).
+
+**0.04 — Operações por tipo de cliente.** Cada API Key pertence a um único
+condomínio e a um único cliente e recebe só as permissões do seu perfil:
+
+| Perfil | Cliente | Permissões |
+|---|---|---|
+| `pwa` | PWA de referência (B1), uma chave por aparelho ou portaria | `processamento` |
+| `aplicativo` | Aplicativo condominial que envia fotos (B2) | `processamento` |
+| `cadastro` | Integração que mantém o cadastro mínimo (síndico ou sistema de gestão) | `cadastro`, `consulta` |
+| `consulta` | Consulta e relatórios do síndico ou gestor | `consulta` |
+
+- `cadastro` e `processamento` nunca ficam na mesma chave.
+- `processamento` permite enviar fotos, confirmar leituras, alterar o local,
+  registrar a retirada e ler processamentos, encomendas e locais de
+  armazenamento; não permite ler unidades, moradores nem porteiros.
+- O canal WhatsApp (A) não usa API Key: valida a origem do webhook e o número
+  do porteiro ativo e age como `processamento` do condomínio desse porteiro.
+- Criar condomínios e emitir, listar, rotacionar ou revogar chaves é feito só
+  pelo operador no terminal do servidor; não há rota HTTP para isso.
+- Pendente para a etapa 11: uma consulta "moradores da unidade" (ID e nome),
+  com `processamento`, para corrigir leituras na PWA e no WhatsApp.
+
+**0.05 — Ciclo de vida das chaves.**
+
+- Segredo aleatório de 256 bits, exibido só na emissão; o banco guarda apenas
+  seu SHA-256, comparado em tempo constante. Hash lento não é necessário para
+  segredos aleatórios desse tamanho.
+- Envio somente no cabeçalho `X-API-Key`; a chave não aparece em respostas,
+  logs nem na listagem.
+- Validade opcional; o perfil `pwa` vence em 90 dias por padrão. Chave vencida
+  ou revogada é recusada na requisição seguinte.
+- Rotação sem pausa: a nova chave mantém nome, perfil e permissões, e a
+  anterior vale até ser revogada (ou é revogada na hora, se vazou).
+- Registro da criação e do último uso (no máximo uma gravação por hora) e da
+  chave que executou cada ação no histórico (RF-15).
+- CORS restrito às origens configuradas da PWA, desligado por padrão.
+- Limite de tentativas de autenticação no proxy reverso, na implantação
+  (etapa 13).
+
+**Risco residual.** A chave da PWA fica no navegador e pode ser copiada por
+quem acessa o aparelho ou por uma falha na própria PWA. As mitigações são a
+permissão mínima, o vencimento, uma chave por aparelho e a informação da chave
+na configuração do aparelho, nunca no código da PWA. Antes de uso real, avaliar
+o pareamento de aparelhos por código temporário. Login individual do porteiro
+na PWA fica fora do MVP (RF-17).
+
+## 5. Leitura da etiqueta — itens 0.06 a 0.08
+
+**Aprovado em 2026-12-02.** Implementado na RecebeAPI como adaptadores das
+portas `LeitorCodigos` e `MotorOCR`, escolhidos por variáveis de ambiente.
+
+**Princípio.** A leitura é local: a foto não sai do servidor. Um leitor de
+reserva externo (por exemplo, um modelo com visão) é previsto como ponto de
+extensão, desativado por padrão, e só pode ser ativado após avaliação de LGPD,
+pois receberia fotos com dados pessoais.
+
+**0.06 — Códigos.** zxing-cpp 3.2.0.post1 lê QR Code, Data Matrix, PDF417 e
+códigos de barras lineares (Code 128, EAN etc.), inclusive vários na mesma foto,
+girados ou invertidos. Distribuído como wheel binária, sem dependências Python
+adicionais.
+
+**0.07 — OCR.** Tesseract 5.5.0 com os dados `por` do Debian
+(`tesseract-ocr-por` 4.1.0), executado como processo separado, com tempo
+limite de 20 s e no máximo uma execução por núcleo. Antes da leitura, o Pillow
+13.0.0 decodifica a foto (recusando arquivos corrompidos e acima de 50
+megapixels), aplica a orientação EXIF, converte para tons de cinza e reduz o
+maior lado a 3000 px. A confiança é a média das confianças das palavras,
+ponderada pelo número de caracteres, na escala de 0 a 100.
+
+**0.08 — Licenças e compatibilidade** (verificadas na imagem Docker da API,
+Python 3.13 e Debian trixie):
+
+| Componente | Versão | Licença |
+|---|---|---|
+| zxing-cpp | 3.2.0.post1 | Apache-2.0 |
+| Tesseract (`tesseract-ocr`, `libtesseract5`) | 5.5.0 | Apache-2.0 |
+| Dados de idioma (`tesseract-ocr-por`) | 4.1.0 | Apache-2.0 |
+| Leptonica (`libleptonica6`, dependência do Tesseract) | 1.84.1 | BSD de 2 cláusulas |
+| Pillow | 13.0.0 | MIT-CMU |
+
+Todas permitem uso comercial e redistribuição. A imagem da API passou de cerca
+de 276 MB para 459 MB com o Tesseract. As versões Python estão fixadas em
+`pyproject.toml` e `requirements-lock.txt`; os pacotes do Debian seguem a
+imagem base fixada por digest e não têm versão própria fixada.
+
+**Alternativas avaliadas.**
+
+| Alternativa | Motivo para não adotar agora |
+|---|---|
+| pyzbar (ZBar) | Não lê Data Matrix, comum em etiquetas de transportadoras. |
+| PaddleOCR, EasyOCR | Dependem de frameworks de aprendizado profundo pesados (PaddlePaddle, PyTorch), com imagem e consumo de memória muito maiores para o MVP. |
+| Indra OCR | Código Apache-2.0, mas os pesos usam licença OpenRAIL-M modificada, com restrição por receita, e o português não é listado explicitamente. Pode ser comparado depois pela mesma porta `MotorOCR`. |
+| Serviço externo (modelo com visão) | Envia fotos com dados pessoais a terceiros; fica como reserva desativada até avaliação de LGPD. |
+
+**Pendências.** A qualidade da leitura só foi verificada com etiquetas geradas
+nos testes. O limiar de confiança e as regras do interpretador devem ser
+calibrados com o conjunto de etiquetas anonimizadas (0.09 e 0.10). Texto de
+cabeça para baixo sem orientação EXIF não é lido pelo OCR, embora os códigos
+sejam; a detecção de orientação do Tesseract pode ser avaliada nessa calibração.
+
+## 6. Recomendações para as demais decisões
 
 Estas recomendações são pontos de partida, **não aprovações nem resultados de
 teste**. Manter os itens correspondentes do checklist abertos até que suas
@@ -157,17 +262,17 @@ condições sejam satisfeitas.
 |---|---|
 | **0.01** | Iniciar em `recebeapi/` neste repositório, preservando o Docker do LaTeX; confirmar se a API terá repositório próprio. |
 | **0.02** | Preferir armazenamento de objetos privado com metadados e referência no PostgreSQL; definir provedor, custos e implementação local. `bytea` é alternativa simples para MVP, não escolha já aprovada. |
-| **0.04** | Começar com menor privilégio: credenciais por condomínio e operação; cadastro, processamento e consulta devem ter permissões distintas. Aprovar matriz por tipo de cliente. |
-| **0.05** | Emitir chaves aleatórias individuais, guardar apenas verificador seguro, mostrar o segredo somente na emissão e permitir rotação e revogação. A credencial da PWA no navegador pode ser copiada; avaliar um mecanismo adequado e seus riscos antes do uso real. |
-| **0.06** | Avaliar ZXing-C++ e alternativas para QR Code e códigos de barras com as etiquetas disponíveis; escolher somente após medir leitura, compatibilidade e licença. |
-| **0.07** | Avaliar Tesseract com idioma português, sujeito a compatibilidade, desempenho e qualidade da leitura. |
-| **0.08** | Verificar licenças de bibliotecas, dependências nativas e dados de idioma das versões selecionadas; registrar evidências antes de fixá-las. |
+| **0.04** | Aprovado; ver a seção 4. |
+| **0.05** | Aprovado; ver a seção 4. |
+| **0.06** | Aprovado; ver a seção 5. |
+| **0.07** | Aprovado; ver a seção 5. |
+| **0.08** | Aprovado; ver a seção 5. |
 | **0.09** | Preparar conjunto com gabarito por campo e imagens de qualidade variada; definir tamanho e seleção antes da avaliação. Comparar as mesmas etiquetas nas condições previstas de WhatsApp e PWA. |
 | **0.10** | Usar etiquetas sintéticas ou devidamente anonimizadas e sem credenciais ou dados pessoais reais desnecessários; validar origem, autorização e risco residual de reidentificação. |
 | **0.12** | Usar identificador estável por evento, registrar tentativas e aplicar retentativa limitada com atraso crescente; projetar consumidores para repetição. Definir limites, janela de idempotência e tratamento de falha permanente antes de implementar. |
 | **0.13** | Usar adaptador de WhatsApp simulado na demonstração, sem credenciais reais; isso não comprova integração nem entrega por um provedor real. |
 
-## 5. Referências
+## 7. Referências
 
 - [Requisitos e regras de negócio](./4_requisitos.md).
 - [Plano de desenvolvimento DDD](./2_plano-desenvolvimento-ddd-recebeapi.md).
