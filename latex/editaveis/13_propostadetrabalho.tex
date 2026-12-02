@@ -7,9 +7,8 @@ Este capítulo apresenta a proposta de desenvolvimento do RecebeAPI, uma API RES
 
 O recebimento de encomendas em condomínios costuma ser manual. O funcionário do condomínio precisa ler a etiqueta, digitar os dados em um sistema ou planilha ou anotar em um livro de registro e avisar o morador individualmente. Esse processo pode causar atrasos na entrega, extravio de pacotes, erros de registro, falhas de comunicação com os moradores e sobrecarga da portaria.
 
-
-
 Neste contexto, a questão que guia este trabalho é: aplicar engenharia de software usando a abordagem de \textit{Domain-Driven Design} (DDD) para estabelecer de forma clara os limites do domínio do problema e é possível automatizar o recebimento de encomendas em condomínios realizando o desenvolvimento de uma \textit{Application Programming Interface} (API) que faça o registro a partir da fotografia da etiqueta, combinando leitura de códigos de barras com e QR Code utilizando \textit{Optical Character Recognition} (OCR), e que notifique os moradores rapidamente?
+
 
 % \section{Objetivos}
 
@@ -35,11 +34,11 @@ Neste contexto, a questão que guia este trabalho é: aplicar engenharia de soft
 
 \section{Escopo}
 
-O RecebeAPI atua como um serviço de \textit{backend}, e não como um sistema completo de gestão condominial. A foto da etiqueta chega por três canais de entrada, e o morador é notificado por WhatsApp. O WhatsApp é tratado como integração, isolada por um adaptador, e não como parte do núcleo do sistema.
+O RecebeAPI atua como um serviço de \textit{backend}, e não como um sistema completo de gestão condominial. A fotografia da etiqueta pode chegar por três canais de entrada, que compartilham o fluxo de negócio: WhatsApp, PWA de referência e API para aplicativo condominial. Após o registro definitivo, o sistema solicita a notificação do morador por WhatsApp por meio de um adaptador. A confirmação de envio ou entrega depende do resultado efetivamente disponibilizado pelo provedor.
 
 \begin{itemize}
-	\item \textbf{Incluído:} recebimento da fotografia da etiqueta por WhatsApp, por PWA de referência e por API; leitura de QR Code e código de barras; OCR complementar; registro da encomenda; cadastro mínimo de porteiros, moradores e unidades; notificação por WhatsApp; consulta de status e histórico; \textit{webhooks}; relatórios básicos; autenticação por API Key; documentação OpenAPI.
-	\item \textbf{Fora do escopo:} aplicativo móvel nativo para a portaria; interface web completa de gestão para os usuários finais. A PWA serve apenas como porta de acesso ao registro e à confirmação.
+	\item \textbf{Incluído no MVP:} recebimento da fotografia por WhatsApp, PWA de referência e API; leitura de QR Code e códigos de barras; OCR complementar; validação e confirmação humana; registro e consulta de encomendas; confirmação de retirada; cadastro mínimo; solicitação de notificação por WhatsApp; \textit{webhooks}; autenticação e autorização para os clientes previstos; documentação OpenAPI.
+	\item \textbf{Fora do MVP:} lembretes e expiração automática, relatórios, processamento de várias fotos em sequência, implantação em produção, atendimento a clientes reais e interface completa de gestão condominial. A PWA serve como cliente de referência para demonstração e confirmação do fluxo.
 \end{itemize}
 
 \section{Canais de entrada da foto}
@@ -49,7 +48,7 @@ Para reduzir o esforço de quem recebe a encomenda, a foto pode chegar à API po
 
 \begin{itemize}
 	\item \textbf{Canal 1, WhatsApp:} o porteiro envia a foto para o número do sistema e recebe, no mesmo chat, o resumo do registro ou um pedido de confirmação. Só números previamente cadastrados são aceitos.
-	\item \textbf{Canal 2, PWA de referência:} página web que pode ser instalada no celular, que abre a câmera, orienta o enquadramento e tenta ler o código no próprio aparelho antes do envio.
+	\item \textbf{Canal 2, PWA de referência:} página web que pode ser instalada no celular e permite capturar ou selecionar a fotografia da etiqueta e enviá-la à API. A PWA não realiza leitura de códigos, OCR ou outras etapas de processamento da imagem; essas operações são executadas no servidor, que retorna o resultado para apresentação e, quando necessário, confirmação ou correção pelo porteiro.
 	\item \textbf{Canal 3, aplicativo existente:} um aplicativo de condomínio já em uso envia a foto com uma API Key e uma única chamada HTTPS.
 \end{itemize}
 
@@ -57,18 +56,37 @@ Para reduzir o esforço de quem recebe a encomenda, a foto pode chegar à API po
 	\centering
 	\caption{Canais de entrada da foto e notificação ao morador.}
 	\label{fig:canais}
-	\begin{tikzpicture}[box/.style={draw, rounded corners, align=center, text width=3.4cm, minimum height=1cm, font=\small}, >=Stealth]
-		\node[box] (a) at (0,2) {Canal 1:\\ WhatsApp do porteiro};
-		\node[box] (b1) at (0,0) {Canal 2:\\ PWA de referência};
-		\node[box] (b2) at (0,-2) {Canal 3:\\ aplicativo do condomínio};
-		\node[box] (api) at (5.4,0) {RecebeAPI:\\ leitura, validação e registro};
-		\node[box] (m) at (10.6,0) {Morador:\\ aviso por WhatsApp};
-		\draw[->] (a.east) -- (api.west);
-		\draw[->] (b1.east) -- (api.west);
-		\draw[->] (b2.east) -- (api.west);
-		\draw[->] (api.east) -- (m.west);
-	\end{tikzpicture}\\[2mm]
-	{\small Fonte: elaborado pelo autor.}
+	\begin{tikzpicture}[x=1cm,y=1cm,
+		box/.style={draw, rounded corners, align=center, text width=3cm,
+			minimum height=1.05cm, inner sep=4pt, font=\small},
+		entrada/.style={box, fill=gray!8},
+		processo/.style={box, text width=4cm, fill=blue!5},
+		notificacao/.style={box, fill=green!5},
+		>=Stealth]
+		\node[entrada] (whatsapp) at (-4.2,0)
+			{\textbf{Canal 1}\\WhatsApp\\do porteiro};
+		\node[entrada] (pwa) at (0,0)
+			{\textbf{Canal 2}\\PWA\\de referência};
+		\node[entrada] (app) at (4.2,0)
+			{\textbf{Canal 3}\\Aplicativo do condomínio};
+
+		\node[processo] (api) at (0,-2.3)
+			{\textbf{RecebeAPI}\\Leitura, validação\\e registro};
+		\node[notificacao] (provedor) at (0,-4.3)
+			{\textbf{Provedor}\\WhatsApp};
+		\node[notificacao] (morador) at (0,-6.3)
+			{\textbf{Morador}};
+
+		\draw (whatsapp.south) |- (0,-1.3);
+		\draw (app.south) |- (0,-1.3);
+		\draw (pwa.south) -- (0,-1.3);
+		\draw[->] (0,-1.3) -- (api.north);
+		\draw[->] (api.south) -- node[right, font=\footnotesize]
+			{Solicita envio} (provedor.north);
+		\draw[->] (provedor.south) -- node[right, font=\footnotesize]
+			{Encaminha mensagem} (morador.north);
+	\end{tikzpicture}
+	\fonte{Elaborado pelo autor.}
 \end{figure}
 
 % Todos os canais usam o mesmo caso de uso de registro, de modo que as regras de negócio não dependem de como a foto chegou. Para diminuir ainda mais o esforço, o sistema adota um local de armazenamento padrão por condomínio, aceita a confirmação por resposta curta, permite informar a unidade junto da foto e rejeita fotos ilegíveis, pedindo uma nova.
@@ -119,15 +137,15 @@ Nesta seção, serão apresentados os requisitos funcionais e não funcionais do
 		RF-08 & Disponibilizar \textit{webhooks} para eventos de registro, notificação, retirada e expiração. \\ \hline
 		RF-09 & Consultar status e histórico por unidade, morador, data ou código de rastreio. \\ \hline
 		RF-10 & Confirmar a retirada, impedindo nova notificação após esse evento. \\ \hline
-		RF-11 & Enviar lembrete e expirar encomendas não retiradas no prazo definido. \\ \hline
-		RF-12 & Gerar relatórios de encomendas recebidas, retiradas e pendentes. \\ \hline
+		RF-11 & Enviar lembrete e expirar encomendas não retiradas no prazo definido (evolução pós-MVP). \\ \hline
+		RF-12 & Gerar relatórios de encomendas recebidas, retiradas e pendentes (evolução pós-MVP). \\ \hline
 		RF-13 & Autenticar clientes integradores por API Key. \\ \hline
 		RF-14 & Oferecer integração simples e documentada para aplicativos de condomínio. \\ \hline
 		RF-15 & Registrar cada evento com data e hora e rejeitar fotos ilegíveis, pedindo nova foto. \\ \hline
 		RF-16 & Receber as fotos enviadas pelo porteiro por WhatsApp, apenas de números cadastrados (canal 1). \\ \hline
-		RF-17 & Disponibilizar uma PWA de referência com captura pela câmera e leitura do código no aparelho (canal 2). \\ \hline
+		RF-17 & Disponibilizar uma PWA de referência para capturar ou selecionar e enviar a foto da etiqueta, apresentando o resultado processado no servidor para confirmação ou correção (canal 2). \\ \hline
 		RF-18 & Permitir que um aplicativo existente envie fotos com uma API Key e uma chamada HTTPS (canal 3). \\ \hline
-		RF-19 & Reduzir o esforço do porteiro: local padrão, confirmação curta, unidade opcional e várias fotos em sequência. \\ \hline
+		RF-19 & Reduzir o esforço do porteiro por meio de local padrão, confirmação curta e unidade opcional no MVP; várias fotos em sequência ficam para evolução pós-MVP. \\ \hline
 		RF-20 & Manter cadastro mínimo de porteiros autorizados, moradores e unidades. \\ \hline
 	\end{tabular}
 \end{quadro}
@@ -139,18 +157,130 @@ Nesta seção, serão apresentados os requisitos funcionais e não funcionais do
 	\begin{tabular}{|l|p{11cm}|}
 		\hline
 		\textbf{ID} & \textbf{Descrição} \\ \hline
-		RNF-01 & Tempo de registro inferior a 30 segundos em cenários típicos. \\ \hline
-		RNF-02 & Alta disponibilidade e robustez em horários de pico. \\ \hline
+		RNF-01 & Meta de registro automático inferior a 30 segundos em cenários típicos, medida do recebimento da foto à criação do registro definitivo; confirmação humana e falhas externas serão reportadas separadamente. \\ \hline
+		RNF-02 & Execução reproduzível em ambiente controlado; não há meta de SLA ou disponibilidade de produção para o MVP. \\ \hline
 		RNF-03 & Proteção dos \textit{endpoints}, das imagens e dos dados pessoais dos moradores. \\ \hline
 		RNF-04 & Fluxo simples para o porteiro: apenas o envio da foto e, no máximo, uma confirmação curta, sem instalar aplicativo nem digitar dados. \\ \hline
-		RNF-05 & Escalabilidade do processamento de imagens e da fila de notificações. \\ \hline
+		RNF-05 & Avaliar o processamento no volume necessário à demonstração; escalabilidade de produção e filas de grande volume ficam fora do MVP. \\ \hline
 		RNF-06 & Observabilidade, com registro separado das falhas de leitura de código, OCR e integrações. \\ \hline
 		RNF-07 & Documentação técnica clara para os integradores. \\ \hline
-		RNF-08 & Medição do efeito da compressão da imagem sobre a leitura (foto do WhatsApp, WhatsApp como documento e PWA) e uso de HTTPS na PWA. \\ \hline
+		RNF-08 & Avaliar o efeito da qualidade e da compressão da imagem sobre a leitura, comparando as mesmas etiquetas enviadas como foto pelo WhatsApp, como documento e pela PWA. \\ \hline
 	\end{tabular}
 \end{quadro}
 
 
-% \section{Arquitetura proposta}
+\section{Arquitetura proposta}
+\label{sec:arquitetura-proposta}
 
-% Escrver sobre a arquitetura
+A Figura~\ref{fig:arquitetura-api} apresenta uma visão proposta dos componentes
+envolvidos no recebimento de encomendas. A PWA será desenvolvida em outro
+repositório e atua como cliente externo, assim como o aplicativo condominial e
+o provedor de WhatsApp. O proxy reverso recebe as requisições HTTPS e as
+encaminha à API; as respostas HTTP retornam aos clientes pelo mesmo proxy.
+
+\begin{figure}[htbp]
+	\centering
+	\caption{Arquitetura proposta para a RecebeAPI.}
+	\label{fig:arquitetura-api}
+	\resizebox{\linewidth}{!}{%
+	\begin{tikzpicture}[x=1cm,y=1cm,
+		box/.style={draw, rounded corners, align=center, text width=2.3cm,
+			minimum height=0.85cm, inner sep=3pt, font=\footnotesize},
+		externo/.style={box, fill=gray!8},
+		servico/.style={box, fill=blue!5},
+		dados/.style={box, fill=green!5},
+		>=Stealth]
+		\node[externo] (pwa) at (0,1.8) {PWA\\(outro repositório)};
+		\node[externo] (app) at (0,0) {Aplicativo\\condominial};
+		\node[externo] (whatsapp) at (0,-1.8) {Provedor\\de \mbox{WhatsApp}};
+		\node[servico] (proxy) at (3.4,0) {Proxy reverso\\/ HTTPS};
+		\node[servico] (api) at (6.8,0) {RecebeAPI\\validação e registro};
+		\node[servico] (leitura) at (10.3,1.8) {Leitura de códigos\\e OCR};
+		\node[dados] (banco) at (10.3,0) {PostgreSQL};
+		\node[dados] (imagens) at (10.3,-1.8) {Armazenamento\\de imagens};
+
+		\draw[<->] (pwa.east) -- (1.7,1.8) -- (1.7,0.25) -- (proxy.west |- 0,0.25);
+		\draw[<->] (app.east) -- (proxy.west);
+		\draw[<->] (whatsapp.east) -- (1.7,-1.8) -- (1.7,-0.25) -- (proxy.west |- 0,-0.25);
+		\draw[<->] (proxy.east) -- (api.west);
+		\draw[<->] (api.east |- 0,0.25) -- (8.55,0.25) -- (8.55,1.8) -- (leitura.west);
+		\draw[<->] (api.east) -- (banco.west);
+		\draw[<->] (api.east |- 0,-0.25) -- (8.55,-0.25) -- (8.55,-1.8) -- (imagens.west);
+	\end{tikzpicture}%
+	}
+	\vspace{2mm}
+	{\small Fonte: elaborado pelo autor.}
+\end{figure}
+
+A leitura de códigos e o OCR são representados como uma função da solução,
+sem pressupor um contêiner ou serviço separado. O envio de mensagens pela API
+ao provedor de WhatsApp ocorre em uma nova requisição de saída, distinta da
+resposta HTTP ao \textit{webhook} recebido. Os componentes e as tecnologias
+representam uma proposta para o desenvolvimento, não uma implantação já
+realizada.
+
+\subsection{Sequência de registro de encomenda}
+
+A Figura~\ref{fig:sequencia-api} detalha o fluxo proposto para uma requisição
+HTTP de registro por fotografia. Após validar a credencial e a imagem, a API
+solicita a leitura de códigos e o OCR e verifica os dados necessários no
+cadastro. O resultado é encaminhado pelo proxy ao cliente: registro concluído,
+confirmação necessária ou falha. A confirmação pendente não representa uma
+encomenda registrada definitivamente.
+
+\begin{figure}[htbp]
+	\centering
+	\caption{Sequência proposta para o processamento de uma fotografia.}
+	\label{fig:sequencia-api}
+	\resizebox{\linewidth}{!}{%
+	\begin{tikzpicture}[x=1cm,y=1cm,
+		participante/.style={draw, rounded corners, align=center,
+			text width=2.05cm, minimum height=0.75cm, inner sep=2pt,
+			fill=blue!5, font=\small},
+		msg/.style={font=\scriptsize, fill=white, inner sep=1pt},
+		>=Stealth]
+		\node[participante] (cliente) at (0,0) {Cliente HTTP};
+		\node[participante] (proxy) at (2.9,0) {Proxy reverso\\/ HTTPS};
+		\node[participante] (api) at (5.8,0) {RecebeAPI};
+		\node[participante] (leitor) at (8.7,0) {Leitura\\e OCR};
+		\node[participante] (banco) at (11.6,0) {PostgreSQL};
+
+		\foreach \x in {0,2.9,5.8,8.7,11.6}
+			\draw[densely dashed, gray] (\x,-0.4) -- (\x,-12.1);
+
+		\draw[->] (0,-0.9) -- node[msg,above] {Foto e credencial} (2.9,-0.9);
+		\draw[->] (2.9,-1.6) -- node[msg,above] {Encaminha} (5.8,-1.6);
+		\node[msg,align=center] at (5.8,-2.35) {Valida credencial\\e imagem};
+		\draw[->] (5.8,-3.1) -- node[msg,above] {Processa imagem} (8.7,-3.1);
+		\draw[->,dashed] (8.7,-3.8) -- node[msg,above] {Leituras} (5.8,-3.8);
+		\draw[->] (5.8,-4.5) -- node[msg,above] {Consulta cadastro} (11.6,-4.5);
+		\draw[->,dashed] (11.6,-5.2) -- node[msg,above] {Dados para validação} (5.8,-5.2);
+
+		\draw (-1.25,-5.7) rectangle (12.85,-11.9);
+		\node[anchor=north west,font=\scriptsize\bfseries] at (-1.2,-5.75)
+			{alt: dados suficientes e validados};
+		\draw[->] (5.8,-6.45) -- node[msg,above] {Registra encomenda} (11.6,-6.45);
+		\draw[->,dashed] (11.6,-7.05) -- node[msg,above] {Registro confirmado} (5.8,-7.05);
+		\draw[->,dashed] (5.8,-7.65) -- node[msg,above] {Registrada} (2.9,-7.65);
+		\draw[->,dashed] (2.9,-8.05) -- node[msg,above] {Registrada} (0,-8.05);
+
+		\draw[dashed] (-1.25,-8.3) -- (12.85,-8.3);
+		\node[anchor=north west,font=\scriptsize\bfseries] at (-1.2,-8.35)
+			{confirmação necessária};
+		\draw[->,dashed] (5.8,-9.05) -- node[msg,above] {Pendente} (2.9,-9.05);
+		\draw[->,dashed] (2.9,-9.5) -- node[msg,above] {Pendente} (0,-9.5);
+
+		\draw[dashed] (-1.25,-9.8) -- (12.85,-9.8);
+		\node[anchor=north west,font=\scriptsize\bfseries] at (-1.2,-9.85)
+			{imagem ilegível ou dados insuficientes};
+		\draw[->,dashed] (5.8,-10.65) -- node[msg,above] {Falha} (2.9,-10.65);
+		\draw[->,dashed] (2.9,-11.1) -- node[msg,above] {Falha} (0,-11.1);
+	\end{tikzpicture}%
+	}
+	\vspace{2mm}
+	{\small Fonte: elaborado pelo autor.}
+\end{figure}
+
+O diagrama concentra-se na resposta ao cliente HTTP. Após o registro
+definitivo, a solicitação de notificação ao morador constitui uma integração
+separada; uma falha no envio não desfaz o registro da encomenda.

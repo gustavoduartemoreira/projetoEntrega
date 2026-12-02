@@ -1,8 +1,70 @@
 \chapter[Introdução]{Introdução}
+\label{cap:introducao}
 
-% Este documento apresenta considerações gerais e preliminares relacionadas 
-% à redação de relatórios de Projeto de Graduação da Faculdade de Ciências e Tecnologias em Engenharia
-% (FCTE). São abordados os diferentes aspectos sobre a estrutura do trabalho, 
-% uso de programas de auxilio a edição, tiragem de cópias, encadernação, etc.
+O crescimento do comércio eletrônico amplia a importância dos processos de recebimento e entrega de encomendas. Segundo o relatório NuvemCommerce 2026, com dados da Associação Brasileira de Comércio Eletrônico (ABComm), o setor brasileiro alcançou 94 milhões de consumidores ativos e 435 milhões de pedidos em 2025, com projeção de faturamento de R\$~235 bilhões \cite{nuvemcommerce2026}. Parte dessas compras resulta em entregas destinadas a condomínios, nos quais a portaria frequentemente recebe e guarda os pacotes até sua retirada.
 
-% Este template é uma adaptação do ABNTeX2\footnote{\url{https://github.com/abntex/abntex2/}}.
+Nesse contexto, o funcionário responsável precisa identificar o destinatário, registrar a encomenda, armazená-la e informar sua chegada ao morador. Quando essas atividades dependem de anotações ou de digitação manual, podem consumir tempo e estar sujeitas a erros de transcrição ou atrasos na comunicação, especialmente em períodos de maior movimento. O acompanhamento do histórico também depende da forma como os registros são mantidos.
+
+As etiquetas podem fornecer informações úteis para o recebimento, como dados do destinatário e códigos de identificação. No entanto, seu conteúdo e formato variam, e a qualidade da fotografia pode ser afetada por iluminação, reflexos, dobras ou enquadramento. A leitura de códigos de barras e QR Codes, combinada ao reconhecimento óptico de caracteres (\textit{Optical Character Recognition} -- OCR), oferece uma possibilidade de extrair informações da imagem e apoiar o registro. Quando os dados forem insuficientes ou inconsistentes, a participação do porteiro continua necessária para confirmá-los ou corrigi-los.
+
+Existem soluções voltadas à gestão de encomendas em condomínios \cite{minhaencomenda2026,encomendasapp2026}. Para ambientes que já utilizam outros sistemas, também é relevante considerar uma solução que possa ser integrada a eles, sem exigir a substituição do aplicativo condominial. Diante desse cenário, propõe-se o RecebeAPI, uma interface de programação de aplicações (\textit{Application Programming Interface} -- API) para apoiar o registro de encomendas a partir da fotografia da etiqueta e a notificação dos moradores.
+
+\section{Justificativa}
+
+O registro e a comunicação da chegada de encomendas fazem parte da rotina da portaria e concorrem com outras atividades, como o controle de acesso. Uma solução que aproveite os dados das etiquetas pode reduzir a necessidade de digitação e tornar as informações disponíveis para consulta, contribuindo para o acompanhamento das encomendas. A redução do esforço e a qualidade da identificação, contudo, precisam ser verificadas durante a avaliação do sistema.
+
+A proposta de uma API baseada em \textit{Representational State Transfer} (REST) permite oferecer o serviço a diferentes clientes, inclusive aplicativos condominiais existentes. Além da integração por API, o projeto prevê o recebimento da fotografia por WhatsApp e por uma aplicação web progressiva (\textit{Progressive Web App} -- PWA) de referência. Esses canais compartilham o fluxo de registro e permitem que o porteiro confirme ou corrija os dados quando necessário.
+
+Do ponto de vista acadêmico, o trabalho reúne técnicas de processamento de imagens, integração de sistemas e modelagem de software em um problema concreto. A adoção do \textit{Domain-Driven Design} (DDD) orienta a identificação dos conceitos e das regras do recebimento de encomendas, distinguindo-os das tecnologias empregadas na leitura, na persistência e na comunicação \cite{evans2003}. Essa separação busca facilitar a evolução dos mecanismos técnicos sem modificar desnecessariamente as regras centrais do domínio.
+
+\section{Questões de Pesquisa e Desenvolvimento}
+
+O desenvolvimento e a avaliação do RecebeAPI são orientados pelas seguintes questões:
+
+\begin{itemize}
+	\item \textbf{QP1:} Como a leitura de códigos de barras e QR Codes, combinada ao OCR, pode apoiar o registro de encomendas a partir da fotografia da etiqueta e reduzir a digitação manual?
+	\item \textbf{QP2:} Como o Domain-Driven Design (DDD) pode contribuir para modelar o o domínio do problema de forma a separar todas as regras de negócio no core do sistema,fornecendo flexibilidade para que as outras ferramentas utilizadas como: OCR, integração com bancos de dados e canais de comunicação possam ser substituídas de forma independente sem interferir no core do projeto?
+	\item \textbf{QP3:} Como disponibilizar, por meio de uma API REST, um fluxo comum de registro acessível pelo WhatsApp, por uma PWA de referência e por aplicativos condominiais existentes, incluindo a notificação do morador por WhatsApp?
+	\item \textbf{QP4:} Como avaliar a eficácia da solução proposta em termos de redução do esforço
+de registro e melhoria na comunicação com os moradores?
+\end{itemize}
+
+\section{Objetivos}
+
+Esta seção apresenta o objetivo geral e os objetivos específicos que orientam o desenvolvimento e a avaliação da solução proposta.
+
+\subsection{Objetivo Geral}
+
+O objetivo geral deste trabalho é desenvolver uma solução para fornecer suporte aos funcionários da portaria no recebimento de encomendas em condomínios, reduzindo o esforço de registro e facilitando a comunicação com os moradores.
+
+Para isso, propõe-se desenvolver um produto mínimo viável (\textit{Minimum Viable Product} -- MVP) do RecebeAPI: uma API REST orientada pelos princípios de Domain-Driven Design (DDD). A solução deverá identificar dados a partir da fotografia da etiqueta, permitir sua confirmação ou correção quando necessário, registrar a encomenda e solicitar a notificação do morador por WhatsApp. A fotografia poderá ser enviada pelo WhatsApp, por uma Progressive Web App (PWA) de referência ou por um aplicativo condominial integrado à API.
+
+% Para alcançar esse objetivo, serão aplicadas práticas de engenharia de software no levantamento de requisitos, na modelagem do domínio, na implementação e na avaliação da solução. O desenvolvimento será organizado em ciclos de trabalho, com apoio de histórias de usuário e de um quadro Kanban, conforme a metodologia apresentada neste trabalho.
+
+\subsection{Objetivos Específicos}
+
+Para alcançar o objetivo geral, são definidos os seguintes objetivos específicos:
+
+\begin{itemize}
+	\item Investigar técnicas de leitura de códigos de barras e QR Codes, processamento de imagens e OCR aplicáveis às etiquetas de encomendas, selecionando ferramentas de suporte de acordo com critérios documentados;
+	\item Estudar os princípios de Domain-Driven Design (DDD), integração por APIs REST e \textit{webhooks}, bem como aspectos de segurança e proteção de dados pertinentes à solução;
+	\item Analisar soluções e trabalhos relacionados à gestão de encomendas em condomínios;
+	\item Levantar os requisitos e modelar o domínio de recebimento de encomendas, identificando seus conceitos, regras e limites;
+	\item Implementar o processamento das imagens e a validação dos dados identificados, incluindo confirmação ou correção pelo porteiro quando necessário;
+	\item Desenvolver a API e os canais de entrada previstos, integrando o registro, a consulta e a retirada de encomendas, a solicitação de notificações por WhatsApp e os \textit{webhooks};
+	\item Avaliar a qualidade da identificação, o desempenho da solução e o esforço necessário ao registro pelo porteiro; e
+	\item Documentar os requisitos, as decisões de projeto, os resultados e a interface da API no padrão OpenAPI.
+\end{itemize}
+
+\section{Organização da Monografia}
+
+Além desta introdução, o trabalho está organizado nos seguintes capítulos:
+
+\begin{itemize}
+	\item \textbf{Capítulo 2 -- Referencial Teórico e Trabalhos Relacionados:} apresenta os conceitos de processamento de imagens, leitura de códigos, OCR, APIs, segurança e DDD, além de soluções e estudos relacionados;
+	\item \textbf{Capítulo 3 -- Suporte Tecnológico:} descreve as ferramentas e tecnologias previstas para o desenvolvimento;
+	\item \textbf{Capítulo 4 -- Proposta de Trabalho:} apresenta o problema, o escopo, os canais de entrada e os requisitos do RecebeAPI;
+	\item \textbf{Capítulo 5 -- Metodologia:} descreve a definição do produto, a organização do desenvolvimento e as etapas da pesquisa;
+	\item \textbf{Capítulo 6 -- Resultados:} apresentará os resultados parciais e as definições de projeto para o desenvolvimento do trabalho; e
+	\item \textbf{Capítulo 7 -- Conclusão:} sintetiza os resultados desta etapa, suas limitações e as próximas etapas do trabalho.
+\end{itemize}

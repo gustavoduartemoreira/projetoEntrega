@@ -1,203 +1,337 @@
 \chapter[Resultados]{Resultados}
+\label{cap:resultados}
 
-\section{Resultados}
+\section{Resultados preliminares}
+\label{sec:resultados-preliminares}
 
-% O estilo de redação deve atentar a boa prática da linguagem técnica. Para a 
-% terminologia metrological usar o Vocabulário Internacional de Termos 
-% Fundamentais e Gerais de Metrologia \cite{inmetro2003}.
+Os resultados apresentados nesta etapa são preliminares e dizem respeito à definição do produto, à organização dos requisitos e ao planejamento da implementação. A análise dos documentos do RecebeAPI indica que a aplicação ainda não foi implementada; portanto, não há resultados de execução, desempenho ou qualidade de leitura que possam ser reportados como evidência experimental.
 
-% Grandezas dimensionais devem ser apresentadas em unidades consistentes com 
-% o Sistema Internacional de Unidades  (SI). Outras unidades podem ser usadas 
-% como unidades secundárias entre parenteses se necessário. Exceções são 
-% relacionadas a unidades não-SI usadas como identificadores comerciais como 
-% pro exemplo \lq\lq disquete de  3$\nicefrac{1}{2}$ polegadas\rq\rq. 
+A definição do produto delimitou o RecebeAPI como um serviço de \textit{backend} para apoiar o recebimento de encomendas, sem substituir o sistema de gestão do condomínio. Foram previstos três canais de entrada para a fotografia da etiqueta: WhatsApp, uma PWA de referência e a API consumida por aplicativos condominiais existentes. A decisão de compartilhar um único fluxo de processamento entre esses canais busca manter as regras de negócio independentes da forma de envio da imagem.
 
-% Na apresentação de números ao longo do texto usar virgula para separar a 
-% parte decimal de um número. Resultados experimentais devem ser apresentados 
-% com sua respectiva incerteza de medição.
+O fluxo especificado prioriza a leitura de QR Codes e códigos de barras antes do OCR. A origem e a imagem são verificadas antes da leitura, e os dados identificados devem ser validados com o cadastro do condomínio antes do registro. Leituras com confiança inferior a 40\%, divergências relevantes ou
+informação insuficiente exigem confirmação ou correção pelo porteiro, mas essas exceções não são detalhadas no diagrama para preservar a visualização do fluxo principal. O limiar de 40\% é uma regra inicial de projeto, não um valor calibrado nem uma garantia de acerto; sua adequação deverá ser avaliada com um conjunto de imagens acompanhado de gabarito.
 
-% \section{Títulos de capítulos e seções}
+O levantamento consolidou 20 requisitos funcionais e 8 não funcionais. O
+\textit{roadmap} atual associa os 28 requisitos a 14 itens de planejamento e 52 tarefas.
+A cobertura de 100\% refere-se à existência de vínculos nessa matriz entre
+requisitos, itens do plano e tarefas; não mede completude, implementação,
+teste ou qualidade dos requisitos.
 
-% Recomendações de formatação de seções (texto informativo: o \LaTeX\
-% \textbf{já formata as seções automaticamente, se utilizado o comando
-% \texttt{\textbackslash section\{Nome da Seção\}}}):
+Também foram definidos como resultados de projeto a separação entre as regras do domínio e os componentes de infraestrutura e a adoção prevista de Python, FastAPI, PostgreSQL, OpenCV, Tesseract, testes automatizados e uma PWA em HTML/JavaScript. A escolha de biblioteca para leitura de códigos, as políticas de retenção das imagens, de autorização e de entrega de eventos, e a composição do conjunto de avaliação ainda precisam ser formalizadas antes da implementação dos contratos correspondentes.
 
-% \begin{description}
+\subsection{Diagrama de sequência do registro por foto}
+\label{sec:uml-sequencia-registro}
 
-% 	\item \textbf{1 SEÇÃO PRIMÁRIA - MAIÚSCULAS; NEGRITO; TAMANHO 12;}
+A especificação do registro é apresentada em um diagrama UML de sequência na Figura~\ref{fig:uml-sequencia-registro}. O fluxo principal começa com o envio da foto pela pessoa porteira, passa pela validação da origem e da imagem, pela leitura dos dados, pela validação do destinatário, pelo registro da encomenda e pela notificação do morador. Os canais de entrada estão representados como
+um único participante de interface, pois WhatsApp, PWA e aplicação integrada devem compartilhar o mesmo processamento.
 
-% 	\item 1.1 SEÇÃO SECUNDÁRIA – MAIÚSCULAS; NORMAL; TAMANHO 12; 
+\begin{figure}[htbp]
+	\centering
+	\caption{Diagrama de sequência do registro de encomenda por foto.}
+	\label{fig:uml-sequencia-registro}
+	\resizebox{0.94\textwidth}{!}{
+	\begin{tikzpicture}[>=Stealth, font=\small]
+		\tikzset{
+			participante/.style={draw, align=center, text width=2.1cm, minimum height=0.8cm, fill=white},
+			retorno/.style={dashed, ->},
+			mensagem/.style={->}
+		}
 
-% 	\item \textbf{1.1.1 Seção terciária - Minúsculas, com exceção da 
-% 	primeira letra; negrito; tamanho 12;}
+		\node[participante] (porteiro) at (0,0) {\textbf{Porteiro}};
+		\node[participante] (canal) at (3.0,0) {\textbf{Canal/API}};
+		\node[participante] (leitor) at (6.0,0) {\textbf{Leitor}};
+		\node[participante] (cadastro) at (9.0,0) {\textbf{Cadastro}};
+		\node[participante] (banco) at (12.0,0) {\textbf{Persistência}};
+		\node[participante] (provedor) at (15.0,0) {\textbf{Provedor de WhatsApp}};
+		\node[participante] (morador) at (18.0,0) {\textbf{Morador}};
 
-% 	\item 1.1.1.1 Seção quaternária - Minúsculas, com exceção da primeira 
-% 	letra; normal tamanho 12; 
+		\foreach \p in {porteiro,canal,leitor,cadastro,banco,provedor,morador}
+			\draw[dashed, gray] (\p.south) -- ++(0,-11.7);
 
-%  	\item \textit{1.1.1.1.1 Seção quinária - Minúsculas, com exceção da 
-% 	primeira letra; itálico; tamanho 12.}
+		\draw[mensagem] (0,-1.3) -- (3,-1.3)
+			node[midway, above, align=center] {Envia foto da etiqueta};
+		\node[align=center] at (3,-2.3)
+			{\textit{Valida origem e imagem}};
+		\draw[mensagem] (3,-3.3) -- (6,-3.3)
+			node[midway, above, align=center] {Lê códigos e executa OCR};
+		\draw[retorno] (6,-4.2) -- (3,-4.2)
+			node[midway, above, align=center] {Retorna dados e confiança};
+		\draw[mensagem] (3,-5.2) -- (9,-5.2)
+			node[midway, above, align=center] {Valida destinatário e unidade};
+		\draw[retorno] (9,-6.1) -- (3,-6.1)
+			node[midway, above, align=center] {Resultado da validação};
+		\draw[mensagem] (3,-7.1) -- (12,-7.1)
+			node[midway, above, align=center] {Persiste registro e referência da imagem};
+		\draw[retorno] (12,-8.0) -- (3,-8.0)
+			node[midway, above, align=center] {Confirma o registro};
+		\draw[mensagem] (3,-9.0) -- (15,-9.0)
+			node[midway, above, align=center] {Solicita envio da notificação};
+		\draw[mensagem] (15,-9.8) -- (18,-9.8)
+			node[midway, above, align=center] {Encaminha mensagem};
+		\draw[retorno] (15,-10.6) -- (3,-10.6)
+			node[midway, above, align=center] {Resultado da tentativa};
+		\draw[retorno] (3,-11.4) -- (0,-11.4)
+			node[midway, above, align=center] {Retorna resumo do atendimento};
+	\end{tikzpicture}
+	}
+	\fonte{Elaborado pelo autor com base na especificação de sequência do projeto.}
+\end{figure}
 
-% \end{description}
+Quando a leitura exige intervenção humana, os dados devem ser confirmados ou corrigidos antes do cadastro definitivo. Dados inválidos ou uma imagem ilegível devem produzir uma solicitação de correção ou nova foto, sem registro. Para uma leitura válida, a persistência ocorre antes da solicitação de notificação; o provedor retorna o resultado de tentativa que disponibilizar. Esse resultado não representa necessariamente entrega ou leitura pelo morador, e uma falha do provedor não desfaz o registro já criado.
 
-% \section{Notas de rodapé}
+% \subsection{Equipamentos e ferramentas para o desenvolvimento}
+% \label{sec:ambiente-desenvolvimento-docker}
 
-% Notas eventualmente necessárias devem ser numeradas de forma seqüencial ao 
-% longo do texto no formato 1, 2, 3... sendo posicionadas no rodapé de cada 
-% página na qual a nota é utilizada.\footnote{Como, por exemplo, esta nota. O \LaTeX\ tomará conta da numeração automaticamente.}
+% O desenvolvimento do RecebeAPI requer uma estação de trabalho local, ferramentas de programação e recursos para executar testes com imagens. A documentação do projeto não estabelece requisitos mínimos de processador, memória ou armazenamento; esses recursos devem ser dimensionados conforme o ambiente
+% disponível e as bibliotecas de processamento adotadas. Não é necessário um servidor de hospedagem para desenvolver ou demonstrar o MVP em ambiente local.
 
-% \section{Equações}
+% A Figura~\ref{fig:ambiente-desenvolvimento} resume os equipamentos e as ferramentas previstos. O editor, o Git e o Python apoiam a implementação; o Docker Engine executa os contêineres locais, enquanto o Docker Compose configura e inicia a API e o banco para desenvolvimento e testes. O navegador
+% ou cliente HTTP permite validar a API localmente. Essa organização não representa implantação nem hospedagem de produção.
 
-% Equações matemáticas devem ser numeradas seqüencialmente e alinhadas a 
-% esquerda com recuo de 0,6 cm. Usar numerais arábicos entre parênteses, 
-% alinhado a direita, no formato Times New Roman de 9 pts. para numerara as 
-% equações como mostrado na Eq. \ref{eqn01} (novamente, o \LaTeX\ formata as
-% equações automaticamente).
-
-% Referências a equações no corpo do texto devem ser feitas como \lq\lq Eq. 
-% \ref{eqn01}\rq\rq\ quando no meio de uma frase ou como \lq\lq Equação 
-% \ref{eqn01}\rq\rq\ quando no inicio de uma sentença. Um espaçamento de 11 
-% pontos deve ser deixado acima, abaixo e entre equações subseqüentes. Para uma 
-% apresentação compacta das equações deve-se usar os símbolos e expressões 
-% matemáticos mais adequados e parênteses para evitar ambigüidades em 
-% denominadores. Os símbolos usados nas equações citados no texto devem 
-% apresentar exatamente a mesma formatação usada nas equações.
-% \begin{equation}
-% \label{eqn01}
-% 	\frac{d\mathbf{C}}{dw} = \frac{du}{dw}\cdot \mathbf{F}_u + 
-% 		\frac{dv}{dw}\cdot \mathbf{F}_v 
-% \end{equation}
-
-% O significado de todos os símbolos mostrados nas equações deve ser apresentado 
-% na lista de símbolos no inicio do trabalho, embora, em certas circunstancias o 
-% autor possa para maior clareza descrever o significado de certos símbolos no 
-% corpo do texto, logo após a equação.
-
-% Se uma equação aparecer no meio do parágrafo, como esta
-% \begin{equation}
-% x^n + y^n = z^n,
-% \end{equation}
-% onde $x, y, z, n \in \mathbf{N}$, o texto subsequente faz parte do parágrafo e 
-% não deve ser identado.
-
-% \section{Figuras e Gráficos}
-
-% As figuras devem ser centradas entre margens e identificadas por uma legenda 
-% alinhada a esquerda com recuo especial de deslocamento de 1,8 cm, com mostrado 
-% na Fig. (\ref{fig01}). O tamanho das fontes empregadas nos rótulos e anotações 
-% usadas nas figuras deve ser compatível com o usado no corpo do texto. Rótulos e 
-% anotações devem estar em português, com todas as grandezas mostradas em 
-% unidades do SI (Sistema Internacional de unidades) (mais uma vez, o \LaTeX\
-% cuidará dos aspectos de formatação e fonte das figuras).
-
-% Todas as figuras, gráficos e fotografias devem ser numeradas e referidas no 
-% corpo do texto adotando uma numeração seqüencial de identificação. As figuras e 
-% gráficos devem ser claras e com qualidade adequada para eventual reprodução 
-% posterior tanto em cores quanto em preto-e-branco.
-
-% As abscissas e ordenadas de todos os gráficos devem ser rotuladas com seus 
-% respectivos títulos em português seguida da unidade no SI que caracteriza a 
-% grandes entre colchetes. 
-
-% A referência explícita no texto à uma figura deve ser feita como 
-% \lq\lq Fig. \ref{fig01}\rq\rq\ quando no meio de uma frase ou como 
-% \lq\lq Figura \ref{fig01}\rq\rq\ quando no início da mesma. Referencias 
-% implícitas a uma dada figura devem ser feitas entre parênteses como 
-% (Fig. \ref{fig01}). Para referências a mais de uma figura as mesmas regras 
-% devem ser aplicadas usando-se o plural adequadamente. Exemplos:
-
-% \begin{itemize}
-% 	\item \lq\lq Após os ensaios experimentais, foram obtidos os resultados 
-% 	mostrados na Fig. \ref{fig01}, que ...\rq\rq
-% 	\item \lq\lq A Figura \ref{fig01} apresenta os resultados obtidos, onde 
-% 	pode-se observar que ...\rq\rq
-% 	\item \lq\lq As Figuras 1 a 3 apresentam os resultados obtidos, 
-% 	...\rq\rq
-% 	\item \lq\lq Verificou-se uma forte dependência entre as variáveis citadas 
-% 	(Fig. \ref{fig01}), comprovando ...\rq\rq
-% \end{itemize}
-
-% Cada figura deve ser posicionada o mais próxima possível da primeira citação 
-% feita à mesma no texto, imediatamente após o parágrafo no qual é feita tal 
-% citação, se possível, na mesma página. Em \LaTeX\, o comando \texttt{\textbackslash label} deve suceder o comando \texttt{\textbackslash caption} para que as referências às figuras fiquem com a numeração correta.
-% \begin{figure}[h]
+% \begin{figure}[htbp]
 % 	\centering
-% 	\includegraphics[keepaspectratio=true,scale=0.3]{figuras/fig01.eps}
-% 	\caption{Wavelets correlation coefficients}
-% 	\label{fig01}
+% 	\caption{Equipamentos e ferramentas previstos para o desenvolvimento local.}
+% 	\label{fig:ambiente-desenvolvimento}
+% 	\resizebox{0.96\textwidth}{!}{
+% 	\begin{tikzpicture}[>=Stealth, font=\small]
+% 		\tikzset{
+% 			recurso/.style={draw, rounded corners=3pt, align=center, text width=3.8cm, minimum height=1.2cm, fill=white},
+% 			container/.style={draw, thick, rounded corners=3pt, align=center, text width=3.6cm, minimum height=1.35cm, fill=gray!8},
+% 			volume/.style={draw, thick, align=center, text width=3.6cm, minimum height=0.85cm, fill=gray!18},
+% 			fluxo/.style={->, thick},
+% 			borda/.style={draw, dashed, rounded corners=4pt, inner sep=10pt},
+% 			rotulo/.style={fill=white, align=center, inner sep=2pt}
+% 		}
+
+% 		\node[recurso] (equipamento) at (2.6,0)
+% 			{\textbf{EQUIPAMENTO}\\Computador ou notebook\\Sistema operacional compatível\\Recursos para Docker e processamento de imagens};
+% 		\node[recurso] (desenvolvimento) at (7.5,0)
+% 			{\textbf{FERRAMENTAS DE DESENVOLVIMENTO}\\Editor de código, Git e Python\\Testes automatizados};
+% 		\node[recurso] (validacao) at (12.4,0)
+% 			{\textbf{VALIDAÇÃO LOCAL}\\Navegador ou cliente HTTP\\Acesso à API em \texttt{localhost:8000}};
+
+% 		\draw[borda] (0.5,-1.2) rectangle (14.5,-5.6);
+% 		\node[anchor=west, fill=white, inner sep=2pt] at (0.75,-1.2)
+% 			{\textbf{EXECUÇÃO LOCAL}};
+% 		\node[anchor=east, fill=white, inner sep=2pt] at (14.25,-1.2)
+% 			{\textbf{DOCKER ENGINE + COMPOSE}};
+
+% 		\node[container] (api) at (4.2,-2.9)
+% 			{\textbf{CONTÊINER \texttt{api}}\\FastAPI\\API local: \texttt{127.0.0.1:8000}};
+% 		\node[container] (db) at (10.2,-2.9)
+% 			{\textbf{CONTÊINER \texttt{db}}\\PostgreSQL\\Rede interna: \texttt{db:5432}};
+% 		\node[volume] (dados) at (10.2,-4.65)
+% 			{\textbf{VOLUME NOMEADO}\\\texttt{postgres\_data}};
+
+% 		\draw[fluxo] (api.east) -- (db.west)
+% 			node[midway, above, rotulo] {Comunicação pela rede privada};
+% 		\draw[fluxo] (db.south) -- (dados.north)
+% 			node[midway, right, align=left, xshift=3pt] {Preserva\\os dados};
+% 		\draw[fluxo, dashed] (desenvolvimento.south) -- (7.5,-1.55)
+% 			node[midway, right, rotulo] {Compose inicia\\os serviços locais};
+
+% 		\node[align=center, text width=3.6cm] at (4.2,-4.65)
+% 			{Serviço da aplicação\\e processamento das fotos};
+% 		\node[align=center, font=\scriptsize] at (10.2,-5.25)
+% 			{Dados mantidos entre reinicializações};
+% 	\end{tikzpicture}
+% 	}
+% 	\fonte{Elaborado pelo autor com base nos recursos e ferramentas previstos para o MVP.}
 % \end{figure}
 
-% \section{Tabela}
+% Os contêineres da figura são serviços executados no computador de
+% desenvolvimento para apoiar a implementação e os testes. O banco permanece
+% restrito à rede local do Compose e os dados de teste são mantidos em volume
+% nomeado. A configuração ainda é uma proposta e não indica que a aplicação ou
+% um ambiente de hospedagem já tenham sido implantados.
 
-% As tabelas devem estar centradas entre margens e identificadas por uma legenda 
-% alinhada a esquerda, com recuo especial de deslocamento de 1,8 cm, posicionada 
-% acima da tabela com mostrado na Tab. \ref{tab01}, a título de 
-% exemplo. O tamanho das fontes empregadas nos rótulos e anotações usadas nas 
-% tabelas deve ser compatível com o usado no corpo do texto. Rótulos e anotações 
-% devem estar em português. Um espaçamento de 11 pts deve ser deixado entre a 
-% legenda e a tabela, bem como após a tabela. A numeração, a fonte e a formatação
-% são automáticas quando se usa o \LaTeX.
+\subsection{Proposta de ambiente de produção}
+\label{sec:ambiente-producao-proposto}
 
-% As grandezas dimensionais mostradas em cada tabela devem apresentar unidades 
-% consistentes com o SI. As unidades de cada variável devem ser mostradas apenas 
-% na primeira linha e/ou coluna da tabela, entre colchetes 
+Como perspectiva de publicação, foi proposta uma arquitetura para produção, sem escolha de provedor de nuvem. A proposta separa a entrada HTTPS, a execução stateless da API em contêineres e os serviços de dados.
+% : PostgreSQL gerenciado em rede privada e armazenamento privado de objetos para as imagens.
+%  Segredos devem ser fornecidos por um serviço próprio, e logs, métricas e alertas devem apoiar o diagnóstico sem expor dados pessoais ou credenciais.
 
-% A referência explícita no texto à uma dada tabela deve ser feita como 
-% \lq\lq Tab. \ref{tab01}\rq\rq\ quando no meio de uma frase ou como 
-% \lq\lq Tabela \ref{tab01}\rq\rq\ quando no início da mesma. Referências 
-% implícitas a uma dada tabela devem ser feitas entre parênteses como 
-% (Tab. \ref{tab01}). Para referências a mais de uma tabela as mesmas 
-% regras devem ser aplicadas usando-se o plural adequadamente. Exemplos:
-% \begin{itemize}
-% 	\item \lq\lq Após os ensaios experimentais, foram obtidos os resultados 
-% 	mostrados na Tab. \ref{tab01}, que ...\rq\rq
-% 	\item \lq\lq A Tabela \ref{tab01} apresenta os resultados obtidos, onde 
-% 	pode-se observar que ...\rq\rq
-% 	\item \lq\lq As Tabelas 1 a 3 apresentam os resultados obtidos, ...\rq\rq
-% 	\item \lq\lq Verificou-se uma forte dependência entre as variáveis citadas 
-% 	(Tab. \ref{tab01}), comprovando ...\rq\rq
-% \end{itemize}
+% Essa arquitetura é uma proposta de planejamento e não altera o escopo do MVP, que permanece limitado à demonstração em ambiente controlado. Não foram implantados serviços de produção nem medidos custo, capacidade, desempenho, disponibilidade ou recuperação. A escolha do provedor, a região, o volume esperado, as políticas de retenção, os requisitos de privacidade e as metas operacionais permanecem decisões em aberto. O detalhamento dessa proposta e de suas condições está registrado no plano do ambiente de produção.
 
-% Cada tabela deve ser posicionada o mais próxima possível da primeira citação 
-% feita à mesma no texto, imediatamente após o parágrafo no qual é feita a 
-% citação, se possível, na mesma página.
+\begin{figure}[htbp]
+	\centering
+	\caption{Arquitetura conceitual proposta para a produção futura.}
+	\label{fig:ambiente-producao}
+	\resizebox{0.98\textwidth}{!}{
+	\begin{tikzpicture}[>=Stealth, font=\small, node distance=1.35cm]
+		\tikzset{
+			participante/.style={draw, align=center, text width=2.8cm, minimum height=1cm, rounded corners=2pt, fill=white},
+			recurso/.style={draw, align=center, text width=2.8cm, minimum height=1cm, fill=gray!8},
+			fluxo/.style={->, thick},
+			apenas-aapoio/.style={->, thick, dashed},
+			borda/.style={draw, dashed, rounded corners, inner sep=8pt}
+		}
 
-% \begin{table}[h]
-% 	\centering
-% 	\caption{Propriedades obtidades após processamento}
-% 	\label{tab01}
-	
-% 	\begin{tabular}{ccc}
-% 		\toprule
-% 		\textbf{Processing type} & \textbf{Property 1} (\%) & 
-% 		\textbf{Property 2} $[\mu m]$ \\
-% 		\midrule
-% 		Process 1 & 40.0 & 22.7 \\
-% 		Process 2 & 48.4 & 13.9 \\
-% 		Process 3 & 39.0 & 22.5 \\
-% 		Process 4 & 45.3 & 28.5 \\
-% 		\bottomrule
-% 	\end{tabular}
-% \end{table}
+		\node[participante] (clientes) {\textbf{Clientes autorizados}\\ Aplicativos e canais};
+		\node[participante, right=1.8cm of clientes] (edge) {\textbf{Entrada HTTPS}\\ Gateway ou balanceador};
+		\node[participante, right=1.8cm of edge] (api) {\textbf{API stateless}\\ Contêineres};
+		\node[recurso, above right=1.15cm and 1.5cm of api] (db) {\textbf{PostgreSQL}\\ Rede privada};
+		\node[recurso, below right=1.15cm and 1.5cm of api] (store) {\textbf{Armazenamento}\\ Imagens privadas};
+		\node[recurso, below=1.45cm of api] (segredos) {\textbf{Segredos}\\ Credenciais};
+		\node[recurso, below=1.45cm of edge] (observabilidade) {\textbf{Observabilidade}\\ Logs e alertas};
+		\node[participante, right=1.8cm of api] (provedores) {\textbf{Provedores}\\ WhatsApp e webhooks};
 
-% \section{Citação de Referências}
+		\draw[borda] (edge.north west) ++(-0.35,0.35) rectangle ([yshift=-0.35cm,xshift=0.35cm]api.south east);
+		\draw[borda] (db.north west) ++(-0.35,0.35) rectangle ([yshift=-0.35cm,xshift=0.35cm]store.south east);
 
-% Referencias a outros trabalhos tais como artigos, teses, relatórios, etc. devem 
-% ser feitas no corpo do texto devem estar de acordo com a norma corrente ABNT 
-% NBR 6023:2002 (ABNT, 2000), esta última baseada nas normas ISO 690:1987:
-% \begin{itemize}
-% 	\item \lq\lq \citeonline{bordalo1989}, mostraram que...\rq\rq
+		\draw[fluxo] (clientes) -- node[above, align=center] {HTTPS} (edge);
+		\draw[fluxo] (edge) -- (api);
+		\draw[fluxo] (api) -- (db);
+		\draw[fluxo] (api) -- (store);
+		\draw[apenas-aapoio] (segredos) -- node[right, align=center] {credenciais} (api);
+		\draw[apenas-aapoio] (api) -- (observabilidade);
+		\draw[fluxo] ([yshift=0.05cm]api.east) -- ([yshift=0.05cm]provedores.west);
+		\draw[fluxo] ([yshift=-0.05cm]provedores.west) -- ([yshift=-0.05cm]api.east);
+	\end{tikzpicture}
+	}
+	\fonte{Elaborado pelo autor com base no plano conceitual de produção.}
+\end{figure}
 
-% 	\item \lq\lq Resultados disponíveis em \cite{coimbra1978}, \cite{clark1986} 
-% 	e \cite{sparrow1980}, mostram que...\rq\rq
-% \end{itemize}
+Na Figura~\ref{fig:ambiente-producao}, os componentes de dados e imagens estão representados em uma rede privada. Banco, segredos e armazenamento não devem receber tráfego público diretamente. A API mantém estado de negócio no banco e os provedores externos são isolados por adaptadores, com falhas registradas sem interpretação incorreta da entrega.
 
-% Para referências a trabalhos com até dois autores, deve-se citar o nome de 
-% ambos os autores, por exemplo: \lq\lq \citeonline{soviero1997}, mostraram 
-% que...\rq\rq
+O quadro~\ref{tab:ambiente-producao} resume as responsabilidades previstas para essa evolução.
 
-% Para citação direta, o texto deve estar em fonte 10 com recuo de 4cm da margem esquerda:
+\begin{quadro}[htbp]
+	\centering
+	\caption{Componentes previstos na proposta de ambiente de produção.}
+	\label{tab:ambiente-producao}
+	\small
+	\begin{tabular}{|p{3.1cm}|p{10.7cm}|}
+		\hline
+		\textbf{Componente} & \textbf{Responsabilidade proposta} \\ \hline
+		Entrada HTTPS & Encaminhar tráfego externo autorizado à API, com certificado TLS. \\ \hline
+		API em contêineres & Executar instâncias substituíveis, sem estado persistente em disco local. \\ \hline
+		Dados e imagens & Usar PostgreSQL gerenciado e armazenamento privado, com acesso restrito, cópias de segurança e política de retenção a definir. \\ \hline
+		Segredos e observabilidade & Proteger credenciais fora das imagens e do código; registrar métricas e eventos operacionais sem dados desnecessários. \\ \hline
+		Operação & Definir provedor, custos, capacidade, metas de serviço e recuperação antes de qualquer implantação. \\ \hline
+	\end{tabular}
+\end{quadro}
 
-% \begin{citacao}
-% Foram desenvolvidos métodos eficazes de especificação, \textit{design} e implementação de software.  Novas notações e ferramentas reduziram o esforço necessário para produzir sistemas grandes e complexos \cite{Sommerville2007}.
-% \end{citacao}
+O quadro~\ref{tab:resultados-preliminares} sintetiza as evidências já
+documentadas e o que elas permitem concluir nesta etapa.
 
+\begin{quadro}[htbp]
+	\centering
+	\caption{Síntese dos resultados preliminares do RecebeAPI.}
+	\label{tab:resultados-preliminares}
+	\fonte{Elaborado pelo autor.}
+	\small
+	\begin{tabular}{|p{3.1cm}|p{10.7cm}|}
+		\hline
+		\textbf{Aspecto} & \textbf{Resultado e situação} \\ \hline
+		Produto e escopo & Serviço de \textit{backend} com três canais de entrada e um fluxo comum; produção, clientes reais e painel de gestão não fazem parte do MVP. \\ \hline
+		Regras de leitura & Códigos antes do OCR; confirmação humana em caso de baixa confiança, divergência relevante ou dados insuficientes; sem registro definitivo em caso de falha. \\ \hline
+		Requisitos & 28 requisitos rastreados para 14 itens do plano e 52 tarefas; cobertura declarada de 100\% no mapeamento documental. \\ \hline
+		Arquitetura e tecnologia & Separação planejada entre domínio e infraestrutura, com Python, FastAPI, PostgreSQL, OpenCV, Tesseract e PWA de referência. \\ \hline
+		Produção futura & Arquitetura conceitual com API stateless, PostgreSQL gerenciado e armazenamento privado; não implantada e fora do escopo atual do MVP. \\ \hline
+		% Avaliação & Foram definidas métricas para qualidade por campo, confirmação manual, identificação incorreta, tempo, esforço, canais e cobertura de testes; ainda não há medições. \\ \hline
+	\end{tabular}
+\end{quadro}
+
+\section{Próximos passos}
+\label{sec:proximos-passos}
+
+As fases seguintes foram organizadas a partir das dependências entre as atividades planejadas. A distribuição considera uma sequência em meses, sem definir períodos absolutos ou duração fixa. A
+Figura~\ref{fig:cronograma-desenvolvimento} e o Quadro~\ref{tab:proximas-etapas} apresentam as fases, os principais trabalhos previstos e seus critérios de saída.
+
+\begin{figure}[htbp]
+	\centering
+	\caption{Fases propostas para desenvolvimento e entrega do MVP.}
+	\label{fig:cronograma-desenvolvimento}
+	\resizebox{\textwidth}{!}{
+	\begin{tikzpicture}[x=1cm,y=1cm,font=\scriptsize]
+		\tikzset{
+			periodo/.style={draw, fill=gray!30, minimum width=1.5cm, minimum height=0.42cm, align=center},
+			demanda/.style={anchor=west, align=left},
+			barra/.style={draw=black, fill=gray!45, rounded corners=1pt},
+			grade/.style={draw=gray!45, line width=0.3pt}
+		}
+
+		\node[demanda] at (0,0) {\textbf{Etapa}};
+		\foreach \x/\mes in {
+			4.975/Mês 1,
+			6.525/Mês 2,
+			8.075/Mês 3,
+			9.625/Mês 4,
+			11.175/Mês 5,
+			12.725/Mês 6
+		}{
+			\node[periodo] at (\x,0) {\mes};
+		}
+
+		\foreach \x in {4.2,5.75,7.3,8.85,10.4,11.95,13.5}
+			\draw[grade] (\x,0.28) -- (\x,-6.18);
+		\foreach \y in {-0.42,-1.14,-1.86,-2.58,-3.3,-4.02,-4.74,-5.46,-6.18}
+			\draw[grade] (4.2,\y) -- (13.5,\y);
+
+		\node[demanda] at (0,-0.78) {Decisões e fundação};
+		\draw[barra] (4.28,-0.93) rectangle (5.67,-0.63);
+
+		\node[demanda] at (0,-1.5) {Imagem, códigos e OCR};
+		\draw[barra] (5.83,-1.65) rectangle (7.22,-1.35);
+
+		\node[demanda] at (0,-2.22) {Validação e registro};
+		\draw[barra] (7.38,-2.37) rectangle (8.77,-2.07);
+
+		\node[demanda] at (0,-2.94) {API, autorização e PWA};
+		\draw[barra] (8.93,-3.09) rectangle (10.32,-2.79);
+
+		\node[demanda] at (0,-3.66) {Notificações e webhooks};
+		\draw[barra] (10.48,-3.81) rectangle (11.87,-3.51);
+
+		\node[demanda] at (0,-4.38) {Testes integrados e segurança};
+		\draw[barra] (11.99,-4.53) rectangle (13.38,-4.23);
+
+		\node[demanda] at (0,-5.1) {Avaliação e documentação};
+		\draw[barra] (11.99,-5.25) rectangle (13.38,-4.95);
+
+		\node[demanda] at (0,-5.82) {\textbf{Entrega final}};
+		\filldraw[black] (12.725,-5.82) -- ++(0.13,0.13) -- ++(0.13,-0.13)
+			-- ++(-0.13,-0.13) -- cycle;
+	\end{tikzpicture}
+	}
+	\fonte{Elaborado pelo autor com base no quadro de demandas do projeto; cronograma proposto.}
+\end{figure}
+
+\begin{quadro}[htbp]
+	\centering
+	\caption{Fases propostas para o desenvolvimento do RecebeAPI.}
+	\label{tab:proximas-etapas}
+	\small
+	\begin{tabular}{|p{2.2cm}|p{7.2cm}|p{4.4cm}|}
+		\hline
+		\textbf{Etapa} & \textbf{Atividades prioritárias} & \textbf{Marco de saída} \\ \hline
+		Fase 0 -- Decisões e base & Registrar decisões sobre retenção de imagens, permissões, API Keys, tentativas e idempotência; criar a aplicação, o ambiente local, o cadastro mínimo e a autorização por condomínio. & Aplicação inicia localmente; decisões e testes básicos de acesso documentados. \\ \hline
+		Fase 1 -- Leitura & Implementar recebimento e validação de imagens, leitura de códigos antes do OCR, extração de campos e registro de confiança. & Foto válida percorre leitura reproduzível; formatos inválidos são rejeitados sem registro. \\ \hline
+		Fase 2 -- Registro & Implementar validação com o cadastro, confirmação/correção, estados de processamento, registro da encomenda, local padrão e histórico. & Encomendas só são registradas após validação; leituras pendentes não geram sucesso definitivo. \\ \hline
+		Fase 3 -- API e PWA & Disponibilizar endpoints autenticados para envio, consulta, histórico e retirada; construir a PWA de referência e integrar seu fluxo à API. & Jornada demonstrável pela API e pela PWA, com autorização e transições de estado testadas. \\ \hline
+		Fase 4 -- Integrações e revisão & Implementar adaptadores de notificação e webhooks de entrada/saída; rastrear tentativas, falhas e eventos sem desfazer registros já persistidos; preparar a versão do texto para revisão do orientador. & Integrações simuladas demonstram sucesso e falha; notificações não são reportadas como entregues sem confirmação; versão do texto submetida para revisão. \\ \hline
+		Fase 5 -- Avaliação e entrega & Incorporar correções da revisão, reservar margem para ajustes, executar testes integrados e de segurança, preparar conjunto anonimizado com gabarito, medir as métricas previstas, finalizar documentação e preparar o roteiro de demonstração. & MVP reproduzível, evidências e limitações documentadas e demonstração pronta. \\ \hline
+	\end{tabular}
+\end{quadro}
+
+Na etapa de avaliação, o acerto dos campos extraídos, a taxa de confirmação
+manual e a taxa de identificação incorreta devem ser calculados sobre um
+conjunto de imagens com gabarito conhecido. O tempo de registro automático
+deve ser medido separadamente dos fluxos que aguardam intervenção humana e
+das indisponibilidades externas; a meta definida para cenários típicos é
+inferior a 30 segundos. A comparação entre canais deve utilizar as mesmas
+etiquetas, incluindo imagens enviadas como foto pelo WhatsApp, como documento
+e pela PWA. Os resultados deverão informar as condições do ensaio e não
+generalizar além do conjunto avaliado.
+
+Até a realização desses testes, as métricas constituem critérios de avaliação,
+não resultados alcançados. Da mesma forma, funcionalidades previstas no
+\textit{roadmap} só deverão ser apresentadas como concluídas após implementação e
+validação. Essa distinção orienta a continuidade do trabalho e permite que os
+resultados finais sejam sustentados por evidências reproduzíveis.
+Lembretes, expiração automática, relatórios ampliados e processamento de várias
+fotos permanecem no pós-MVP; a implantação em produção também não está incluída
+neste plano. A duração de cada fase poderá ser ajustada conforme a
+disponibilidade para implementação e revisão.
